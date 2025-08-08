@@ -46,7 +46,7 @@ Preferred communication style: Simple, everyday language.
 ### Core Features
 - **Case Submission**: Anonymous and authenticated case submission with defendant notification
 - **AI Verification**: Planned integration for document verification and deepfake detection
-- **Community Moderation**: Reddit-style threaded discussions with voting mechanisms
+- **Community Discussion**: Threaded discussions with voting, comments, and empathy reactions
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS

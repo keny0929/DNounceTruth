@@ -132,7 +132,7 @@ export default function Landing() {
             </div>
             <div className="flex items-center">
               <Users className="text-primary mr-2 h-4 w-4" />
-              Community Moderated
+              Community Discussion
             </div>
             <div className="flex items-center">
               <Scale className="text-gray-600 mr-2 h-4 w-4" />
@@ -174,8 +174,8 @@ export default function Landing() {
               <div className="bg-accent/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
                 <Gavel className="text-accent h-8 w-8" />
               </div>
-              <h3 className="text-xl font-semibold mb-4">3. Community Review</h3>
-              <p className="text-gray-600">Published cases receive community discussion and defendant response opportunities. Transparent scoring reflects evidence quality and community input.</p>
+              <h3 className="text-xl font-semibold mb-4">3. Community Discussion</h3>
+              <p className="text-gray-600">Published cases receive community engagement through comments, voting, and empathy reactions. Defendant response opportunities available alongside transparent scoring system.</p>
             </div>
           </div>
         </div>
