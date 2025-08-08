@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { VotingFlowDiscussion } from "@/components/ui/voting-flow-discussion";
+import { VotingExplanation } from "@/components/ui/voting-explanation";
 import { useAuth } from "@/hooks/useAuth";
 import { 
   Calendar, 
@@ -292,6 +293,9 @@ export default function CaseDetail() {
             )}
           </div>
         </div>
+
+        {/* Voting Explanation */}
+        <VotingExplanation />
 
         {/* Discussion Section */}
         <Card>
