@@ -21,16 +21,17 @@ export default function ActivityPage() {
   const [activeTab, setActiveTab] = useState(filter === 'received' ? 'received-cases' : 'my-cases');
   const [roleSelectionDialog, setRoleSelectionDialog] = useState<{open: boolean, type: 'upvotes' | 'downvotes' | null}>({open: false, type: null});
   const [, setLocation] = useLocation();
+  const [selectedUserType, setSelectedUserType] = useState<'plaintiff' | 'defendant' | 'voter' | 'community'>('plaintiff');
 
-  // Navigation handlers for role-based routing
+  // User type selection handlers
   const handleCasesSubmittedClick = () => {
-    console.log('Navigating to plaintiff profile');
-    setLocation('/profile-plaintiff');
+    console.log('Switching to plaintiff view');
+    setSelectedUserType('plaintiff');
   };
 
   const handleCasesReceivedClick = () => {
-    console.log('Navigating to defendant profile');
-    setLocation('/profile-defendant'); 
+    console.log('Switching to defendant view');
+    setSelectedUserType('defendant'); 
   };
 
   const handleUpvotesClick = () => {
@@ -42,21 +43,38 @@ export default function ActivityPage() {
   };
 
   const handleRoleSelection = (role: 'voter' | 'community') => {
-    const type = roleSelectionDialog.type;
-    if (type === 'upvotes') {
-      if (role === 'voter') {
-        setLocation('/profile-voter?filter=upvotes');
-      } else {
-        setLocation('/profile-community?filter=upvotes');
-      }
-    } else if (type === 'downvotes') {
-      if (role === 'voter') {
-        setLocation('/profile-voter?filter=downvotes');
-      } else {
-        setLocation('/profile-community?filter=downvotes');
-      }
-    }
+    setSelectedUserType(role);
     setRoleSelectionDialog({open: false, type: null});
+  };
+
+  // Get user type specific title and description
+  const getUserTypeInfo = () => {
+    switch (selectedUserType) {
+      case 'plaintiff':
+        return {
+          title: '🏛️ Your Plaintiff Profile',
+          description: 'Cases you\'ve submitted and your performance as a plaintiff',
+          color: 'text-red-600'
+        };
+      case 'defendant':
+        return {
+          title: '🛡️ Your Defendant Profile', 
+          description: 'Cases received against you and your defense responses',
+          color: 'text-orange-600'
+        };
+      case 'voter':
+        return {
+          title: '🗳️ Your Voter Profile',
+          description: 'Cases you\'ve voted on and your voting performance',
+          color: 'text-blue-600'
+        };
+      case 'community':
+        return {
+          title: '👥 Your Community Profile',
+          description: 'Your community interactions and contributions',
+          color: 'text-green-600'
+        };
+    }
   };
 
   // Redirect to home if not authenticated
@@ -214,8 +232,8 @@ export default function ActivityPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Your Activity</h1>
-            <p className="text-xl text-gray-600">Track your cases, votes, and community interactions</p>
+            <h1 className={`text-3xl md:text-4xl font-bold mb-4 ${getUserTypeInfo().color}`}>{getUserTypeInfo().title}</h1>
+            <p className="text-xl text-gray-600">{getUserTypeInfo().description}</p>
           </div>
           <Link href="/">
             <Button 
@@ -382,9 +400,9 @@ export default function ActivityPage() {
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           {/* Activity Statistics Grid - Clickable Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-            {/* Cases Submitted - Click to Plaintiff Profile */}
+            {/* Cases Submitted - Switch to Plaintiff View */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-red-500" 
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'plaintiff' ? 'border-4 border-red-500 bg-red-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -396,13 +414,15 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <FileText className="h-8 w-8 text-primary mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{(userCases as any)?.length || 0}</div>
-                <div className="text-sm text-gray-600 font-bold">🏛️ CLICK ME - Cases Submitted</div>
+                <div className={`text-sm font-bold ${selectedUserType === 'plaintiff' ? 'text-red-600' : 'text-gray-600'}`}>
+                  🏛️ Cases Submitted
+                </div>
               </CardContent>
             </Card>
 
-            {/* Cases Received - Click to Defendant Profile */}
+            {/* Cases Received - Switch to Defendant View */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-orange-500" 
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'defendant' ? 'border-4 border-orange-500 bg-orange-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -414,13 +434,15 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <AlertTriangle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">{(casesReceived as any)?.length || 0}</div>
-                <div className="text-sm text-gray-600 font-bold">🛡️ Cases Received</div>
+                <div className={`text-sm font-bold ${selectedUserType === 'defendant' ? 'text-orange-600' : 'text-gray-600'}`}>
+                  🛡️ Cases Received
+                </div>
               </CardContent>
             </Card>
 
-            {/* Upvotes Received - Click to open Role Selection Dialog */}
+            {/* Upvotes Received - Switch to Voter/Community View */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-green-500" 
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'voter' || selectedUserType === 'community' ? 'border-4 border-green-500 bg-green-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -432,13 +454,15 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">47</div>
-                <div className="text-sm text-gray-600 font-bold">👍 Upvotes Received</div>
+                <div className={`text-sm font-bold ${selectedUserType === 'voter' || selectedUserType === 'community' ? 'text-green-600' : 'text-gray-600'}`}>
+                  👍 Upvotes Received
+                </div>
               </CardContent>
             </Card>
 
-            {/* Downvotes Received - Click to open Role Selection Dialog */}
+            {/* Downvotes Received - Switch to Voter/Community View */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-red-500" 
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'voter' || selectedUserType === 'community' ? 'border-4 border-red-500 bg-red-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -450,7 +474,9 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-red-600 mx-auto mb-2 rotate-180" />
                 <div className="text-2xl font-bold text-gray-900">3</div>
-                <div className="text-sm text-gray-600 font-bold">👎 Downvotes Received</div>
+                <div className={`text-sm font-bold ${selectedUserType === 'voter' || selectedUserType === 'community' ? 'text-red-600' : 'text-gray-600'}`}>
+                  👎 Downvotes Received
+                </div>
               </CardContent>
             </Card>
           </div>
