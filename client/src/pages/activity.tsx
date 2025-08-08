@@ -140,12 +140,14 @@ export default function ActivityPage() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
-                  <Link href="/">
-                    <DropdownMenuItem className="cursor-pointer" data-testid="menu-home">
-                      <ArrowLeft className="mr-2 h-4 w-4" />
-                      Back to Home
-                    </DropdownMenuItem>
-                  </Link>
+                  <DropdownMenuItem 
+                    className="cursor-pointer" 
+                    onClick={() => window.location.href = '/'}
+                    data-testid="menu-home"
+                  >
+                    <ArrowLeft className="mr-2 h-4 w-4" />
+                    Back to Home
+                  </DropdownMenuItem>
                   <DropdownMenuItem className="cursor-pointer" data-testid="menu-settings">
                     <Settings className="mr-2 h-4 w-4" />
                     Settings

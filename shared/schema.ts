@@ -51,7 +51,7 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const defendants = pgTable("defendants", {
+export const defendants: any = pgTable("defendants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
   title: varchar("title"),
@@ -76,7 +76,7 @@ export const defendants = pgTable("defendants", {
   verificationMethod: varchar("verification_method"), // "email", "phone", "manual", etc.
   verifiedAt: timestamp("verified_at"),
   // Merge tracking
-  mergedIntoId: varchar("merged_into_id").references(() => defendants.id),
+  mergedIntoId: varchar("merged_into_id"),
   mergedAt: timestamp("merged_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),

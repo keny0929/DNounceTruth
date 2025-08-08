@@ -424,27 +424,36 @@ export default function Landing() {
               </AlertDescription>
             </Alert>
 
-            <form>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                // Handle form submission
+                const formData = new FormData(e.target as HTMLFormElement);
+                const data = Object.fromEntries(formData.entries());
+                console.log('Form submitted with:', data);
+                // Add actual submission logic here
+              }}
+            >
               {/* Defendant Information */}
               <div className="mb-8">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Defendant Information</h3>
                 <div className="grid md:grid-cols-2 gap-6">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
-                    <Input required data-testid="input-defendant-name" />
+                    <Input required name="defendantName" data-testid="input-defendant-name" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Contact Email *</label>
-                    <Input type="email" required data-testid="input-defendant-email" />
+                    <Input type="email" required name="defendantEmail" data-testid="input-defendant-email" />
                     <p className="text-xs text-gray-500 mt-1">Required for defendant notification</p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Organization/Company</label>
-                    <Input data-testid="input-defendant-organization" />
+                    <Input name="defendantOrganization" data-testid="input-defendant-organization" />
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Relationship Type *</label>
-                    <Select required>
+                    <Select required name="relationshipType">
                       <SelectTrigger data-testid="select-case-relationship-type">
                         <SelectValue placeholder="Select relationship type" />
                       </SelectTrigger>
@@ -469,6 +478,7 @@ export default function Landing() {
                     <label className="block text-sm font-medium text-gray-700 mb-2">Case Summary *</label>
                     <Textarea 
                       required 
+                      name="caseSummary"
                       rows={4} 
                       placeholder="Provide a clear summary of the misconduct..."
                       data-testid="textarea-case-summary"
