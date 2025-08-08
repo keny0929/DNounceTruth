@@ -87,12 +87,18 @@ export default function ActivityPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-primary/5 to-accent/5">
-      {/* Header */}
+      {/* Header with Back Button */}
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <Link href="/">
-              <div className="flex items-center space-x-3 cursor-pointer">
+            <div className="flex items-center space-x-4">
+              <Link href="/">
+                <Button variant="ghost" size="sm" data-testid="button-back-home">
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                  Back to Home
+                </Button>
+              </Link>
+              <div className="flex items-center space-x-3">
                 <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
                   D
                 </div>
@@ -101,15 +107,9 @@ export default function ActivityPage() {
                   <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
                 </div>
               </div>
-            </Link>
+            </div>
 
             <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/">
-                <Button variant="ghost" data-testid="nav-home">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Home
-                </Button>
-              </Link>
               <Link href="/search">
                 <Button variant="ghost" data-testid="nav-search">Search</Button>
               </Link>

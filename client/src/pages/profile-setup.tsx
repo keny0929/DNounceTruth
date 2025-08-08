@@ -154,7 +154,7 @@ export default function ProfileSetup() {
                   <div>
                     <h4 className="text-sm font-medium text-gray-900">Anonymous Display Name</h4>
                     <p className="text-xs text-gray-600 mt-1">
-                      DNounce will automatically generate a random display name to hide your identity (e.g., "BraveTruth42"). This replaces your email in all public interactions.
+                      DNounce will automatically generate a random display name to hide your identity (e.g., "BraveTruth42"). This protects your privacy in all public interactions.
                     </p>
                   </div>
                 </div>
