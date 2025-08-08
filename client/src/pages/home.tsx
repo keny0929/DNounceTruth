@@ -9,7 +9,7 @@ import { Link } from "wouter";
 export default function Home() {
   const { user } = useAuth();
   
-  const { data: userCases, isLoading } = useQuery({
+  const { data: userCases = [], isLoading } = useQuery({
     queryKey: ["/api/user/cases"],
   });
 

@@ -16,7 +16,7 @@ export default function SearchPage() {
   const [relationshipType, setRelationshipType] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
 
-  const { data: defendants, isLoading, refetch } = useQuery({
+  const { data: defendants = [], isLoading, refetch } = useQuery({
     queryKey: ["/api/defendants/search", {
       name: searchName,
       location: searchLocation,
