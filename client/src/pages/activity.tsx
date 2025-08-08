@@ -1077,7 +1077,18 @@ export default function ActivityPage() {
         </DialogContent>
       </Dialog>
 
-
+      {/* Back Button - Bottom Center (Arrow Only) */}
+      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
+        <Link href="/">
+          <Button 
+            size="lg" 
+            className="rounded-full w-14 h-14 shadow-lg hover:shadow-xl transition-all duration-200 bg-primary hover:bg-primary/90" 
+            data-testid="button-back-home"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }
