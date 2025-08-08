@@ -22,6 +22,7 @@ export default function ActivityPage() {
 
   const [, setLocation] = useLocation();
   const [selectedUserType, setSelectedUserType] = useState<'plaintiff' | 'defendant' | 'voter' | 'community'>('plaintiff');
+  const [roleSelectionDialog, setRoleSelectionDialog] = useState<{open: boolean, type: 'upvotes' | 'downvotes' | null}>({open: false, type: null});
 
   // User type selection handlers
   const handleCasesSubmittedClick = () => {
@@ -36,18 +37,18 @@ export default function ActivityPage() {
 
   const handleUpvotesClick = () => {
     console.log('===== UPVOTES CLICK HANDLER TRIGGERED =====');
-    console.log('Current selected user type:', selectedUserType);
-    setSelectedUserType('community');
-    console.log('Changed to community');
-    console.log('===============================================');
+    setRoleSelectionDialog({open: true, type: 'upvotes'});
   };
 
   const handleDownvotesClick = () => {
     console.log('===== DOWNVOTES CLICK HANDLER TRIGGERED =====');
-    console.log('Current selected user type:', selectedUserType);
-    setSelectedUserType('voter');
-    console.log('Changed to voter');
-    console.log('===============================================');
+    setRoleSelectionDialog({open: true, type: 'downvotes'});
+  };
+
+  const handleRoleSelection = (role: 'voter' | 'community') => {
+    console.log(`Selected ${role} for ${roleSelectionDialog.type}`);
+    setSelectedUserType(role);
+    setRoleSelectionDialog({open: false, type: null});
   };
 
   // Get user type specific title and description
@@ -299,9 +300,7 @@ export default function ActivityPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <div className="bg-blue-100 border border-blue-300 rounded-lg p-3 mb-4">
-              <p className="text-blue-800 font-semibold">DEBUG: Current User Type = {selectedUserType}</p>
-            </div>
+
             <h1 className={`text-3xl md:text-4xl font-bold mb-4 ${getUserTypeInfo().color}`}>{getUserTypeInfo().title}</h1>
             <p className="text-xl text-gray-600">{getUserTypeInfo().description}</p>
           </div>
@@ -510,9 +509,9 @@ export default function ActivityPage() {
               </CardContent>
             </Card>
 
-            {/* Upvotes Received - Switch to Community View */}
+            {/* Upvotes Received - Show Role Selection Dialog */}
             <Card 
-              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'community' ? 'border-4 border-green-500 bg-green-50' : 'border-2 border-gray-200'}`}
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'community' || selectedUserType === 'voter' ? 'border-4 border-green-500 bg-green-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 console.log('===== UPVOTES CARD CLICKED =====');
                 e.preventDefault();
@@ -524,15 +523,15 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">47</div>
-                <div className={`text-sm font-bold ${selectedUserType === 'community' ? 'text-green-600' : 'text-gray-600'}`}>
+                <div className={`text-sm font-bold ${selectedUserType === 'community' || selectedUserType === 'voter' ? 'text-green-600' : 'text-gray-600'}`}>
                   👍 Upvotes Received
                 </div>
               </CardContent>
             </Card>
 
-            {/* Downvotes Received - Switch to Voter View */}
+            {/* Downvotes Received - Show Role Selection Dialog */}
             <Card 
-              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'voter' ? 'border-4 border-red-500 bg-red-50' : 'border-2 border-gray-200'}`}
+              className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'community' || selectedUserType === 'voter' ? 'border-4 border-red-500 bg-red-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
                 console.log('===== DOWNVOTES CARD CLICKED =====');
                 e.preventDefault();
@@ -544,7 +543,7 @@ export default function ActivityPage() {
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-red-600 mx-auto mb-2 rotate-180" />
                 <div className="text-2xl font-bold text-gray-900">3</div>
-                <div className={`text-sm font-bold ${selectedUserType === 'voter' ? 'text-red-600' : 'text-gray-600'}`}>
+                <div className={`text-sm font-bold ${selectedUserType === 'community' || selectedUserType === 'voter' ? 'text-red-600' : 'text-gray-600'}`}>
                   👎 Downvotes Received
                 </div>
               </CardContent>
@@ -1019,6 +1018,61 @@ export default function ActivityPage() {
       </main>
       
 
+
+      {/* Role Selection Dialog */}
+      <Dialog open={roleSelectionDialog.open} onOpenChange={(open) => setRoleSelectionDialog({open, type: null})}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Choose Your Profile Type
+            </DialogTitle>
+            <DialogDescription>
+              You want to view your {roleSelectionDialog.type} as which type of user?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-3">
+              {/* Voter Option */}
+              <Card 
+                className="cursor-pointer hover:shadow-md transition-all duration-200 border-2 hover:border-primary/50" 
+                onClick={() => handleRoleSelection('voter')}
+                data-testid="option-voter-profile"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <Vote className="h-8 w-8 text-primary" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Voter Profile</h3>
+                      <p className="text-sm text-gray-600">
+                        View {roleSelectionDialog.type} from your voting activity and deletion case participation
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Community Member Option */}
+              <Card 
+                className="cursor-pointer hover:shadow-md transition-all duration-200 border-2 hover:border-primary/50" 
+                onClick={() => handleRoleSelection('community')}
+                data-testid="option-community-profile"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <Users className="h-8 w-8 text-green-600" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Community Member Profile</h3>
+                      <p className="text-sm text-gray-600">
+                        View {roleSelectionDialog.type} from your general community interactions and discussions
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Floating Back Button - Bottom Center */}
       <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
