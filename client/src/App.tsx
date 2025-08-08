@@ -13,6 +13,10 @@ import DefendantProfile from "@/pages/defendant-profile";
 import CaseDetail from "@/pages/case-detail";
 import CaseConfirmation from "@/pages/case-confirmation";
 import ProfileSetup from "@/pages/profile-setup";
+import ProfilePlaintiff from "@/pages/profile-plaintiff";
+import ProfileDefendant from "@/pages/profile-defendant";
+import ProfileVoter from "@/pages/profile-voter";
+import ProfileCommunity from "@/pages/profile-community";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -37,6 +41,10 @@ function Router() {
           <Route path="/case/:id" component={CaseDetail} />
           <Route path="/case-confirmation" component={CaseConfirmation} />
           <Route path="/profile-setup" component={ProfileSetup} />
+          <Route path="/profile-plaintiff" component={ProfilePlaintiff} />
+          <Route path="/profile-defendant" component={ProfileDefendant} />
+          <Route path="/profile-voter" component={ProfileVoter} />
+          <Route path="/profile-community" component={ProfileCommunity} />
         </>
       )}
       <Route component={NotFound} />
