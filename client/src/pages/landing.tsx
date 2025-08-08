@@ -98,37 +98,9 @@ export default function Landing() {
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary/5 to-accent/5 py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Logo and Title */}
-          <div className="flex items-center justify-center space-x-6 mb-8">
-            <svg 
-              width="80" 
-              height="80" 
-              viewBox="0 0 100 100" 
-              className="text-primary"
-              fill="currentColor"
-            >
-              {/* Gavel Handle */}
-              <rect x="20" y="45" width="50" height="8" rx="4" />
-              
-              {/* Gavel Head */}
-              <rect x="65" y="35" width="20" height="25" rx="3" />
-              
-              {/* Sound Block */}
-              <rect x="15" y="65" width="25" height="15" rx="2" />
-              
-              {/* Strike Lines (motion effect) */}
-              <path d="M75 25 L85 15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.6" />
-              <path d="M80 30 L90 20" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.4" />
-              <path d="M85 35 L95 25" stroke="currentColor" strokeWidth="2" strokeLinecap="round" opacity="0.3" />
-            </svg>
-            
-            <div>
-              <h1 className="text-4xl md:text-6xl font-bold text-gray-900">
-                DNounce
-              </h1>
-              <p className="text-lg text-primary font-medium">Evidence-Based Individual Accountability</p>
-            </div>
-          </div>
+          <h1 className="text-4xl md:text-6xl font-bold text-gray-900 mb-6">
+            Evidence-Based Individual Accountability
+          </h1>
           <p className="text-xl md:text-2xl text-gray-600 mb-8 max-w-4xl mx-auto leading-relaxed">
             DNounce is a verified public accountability platform that exposes misconduct by individuals and small groups through community-driven investigation and AI-verified evidence.
           </p>
