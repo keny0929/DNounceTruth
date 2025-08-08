@@ -425,16 +425,22 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                     </div>
                   ) : (
                     <div className="space-y-4">
-                      {/* Render top-level voter reasoning posts */}
+                      {/* Render top-level voter reasoning posts sorted by popularity */}
                       {voterComments
                         .filter(c => !c.parentCommentId && c.authorType === 'voter')
+                        .sort((a, b) => {
+                          const aEngagement = a.upvotes + voterComments.filter(r => r.parentCommentId === a.id).length;
+                          const bEngagement = b.upvotes + voterComments.filter(r => r.parentCommentId === b.id).length;
+                          return bEngagement - aEngagement;
+                        })
                         .map(voterComment => (
                           <div key={voterComment.id} className="space-y-3">
                             {renderComment(voterComment)}
-                            {/* Render replies to this voter's reasoning */}
+                            {/* Render replies to this voter's reasoning sorted by popularity */}
                             <div className="ml-6 space-y-2">
                               {voterComments
                                 .filter(c => c.parentCommentId === voterComment.id)
+                                .sort((a, b) => b.upvotes - a.upvotes)
                                 .map(reply => renderComment(reply, true))}
                             </div>
                           </div>
