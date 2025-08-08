@@ -35,13 +35,17 @@ export default function ActivityPage() {
   };
 
   const handleUpvotesClick = () => {
-    console.log('Switching to community view');
+    console.log('Upvotes clicked - switching to community view');
+    console.log('Current selected user type:', selectedUserType);
     setSelectedUserType('community');
+    console.log('Set to community');
   };
 
   const handleDownvotesClick = () => {
-    console.log('Switching to voter view');
+    console.log('Downvotes clicked - switching to voter view');
+    console.log('Current selected user type:', selectedUserType);
     setSelectedUserType('voter');
+    console.log('Set to voter');
   };
 
   // Get user type specific title and description
