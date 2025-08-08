@@ -140,7 +140,7 @@ export default function Landing() {
             </div>
             <div className="flex items-center">
               <Users className="text-primary mr-2 h-4 w-4" />
-              Community Discussion
+              Community Voting
             </div>
             <div className="flex items-center">
               <Scale className="text-gray-600 mr-2 h-4 w-4" />
@@ -165,7 +165,7 @@ export default function Landing() {
                 <Upload className="text-primary h-8 w-8" />
               </div>
               <h3 className="text-xl font-semibold mb-4">1. Submit Evidence</h3>
-              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system immediately begins authentication and metadata analysis during the 72-hour verification period.</p>
+              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system immediately begins authentication and metadata analysis during the 72-hour verification period before community voting begins.</p>
             </div>
 
             {/* Step 2 */}
@@ -406,7 +406,7 @@ export default function Landing() {
               <AlertDescription>
                 <h3 className="font-semibold text-blue-900 mb-2">Verification Process</h3>
                 <div className="text-sm text-blue-800 space-y-1">
-                  <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity</p>
+                  <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity before community voting</p>
                   <p>• <strong>24-hour pre-notification:</strong> You'll be notified if case is "Evidence-Based" or "Opinion-Based"</p>
                   <p>• <strong>Anonymity options:</strong> Available for evidence-based cases only</p>
                   <p>• <strong>Defendant notification:</strong> Occurs when case is published</p>
@@ -536,7 +536,7 @@ export default function Landing() {
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-600 flex items-center">
                     <Clock className="mr-2 h-4 w-4" />
-                    Case will undergo 72-hour verification before publication
+                    Case will undergo 72-hour verification before community voting
                   </div>
                   <Button 
                     type="submit" 
