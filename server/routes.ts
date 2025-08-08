@@ -246,6 +246,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Cases received by user (as defendant)
+  app.get('/api/user/cases/received', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const casesReceived = await storage.getCasesReceivedByUser(userId);
+      res.json(casesReceived);
+    } catch (error) {
+      console.error("Error fetching cases received:", error);
+      res.status(500).json({ message: "Failed to fetch received cases" });
+    }
+  });
+
   // Enhanced comment routes for threaded discussions
   app.get('/api/cases/:id/comments/pinned', async (req, res) => {
     try {

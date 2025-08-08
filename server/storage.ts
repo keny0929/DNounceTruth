@@ -36,6 +36,7 @@ export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
   updateUserRating(userId: string, role: 'plaintiff' | 'community_member' | 'voter' | 'defendant', newRating: number): Promise<User>;
+  getCasesReceivedByUser(userId: string): Promise<Case[]>;
   
   // Defendant operations
   getDefendant(id: string): Promise<Defendant | undefined>;
@@ -151,6 +152,22 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return updatedUser;
+  }
+
+  // Get cases where user is the defendant (by matching defendant email with user email)
+  async getCasesReceivedByUser(userId: string): Promise<Case[]> {
+    const user = await this.getUser(userId);
+    if (!user?.email) return [];
+
+    return db
+      .select()
+      .from(cases)
+      .innerJoin(defendants, eq(cases.defendantId, defendants.id))
+      .where(and(
+        eq(defendants.email, user.email),
+        eq(cases.verificationStatus, 'verified')
+      ))
+      .orderBy(desc(cases.publishedAt));
   }
 
   // Defendant operations
