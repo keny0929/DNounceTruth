@@ -23,6 +23,14 @@ export default function ActivityPage() {
   const [, setLocation] = useLocation();
   const [selectedUserType, setSelectedUserType] = useState<'plaintiff' | 'defendant' | 'voter' | 'community'>('plaintiff');
 
+  // Debug effect to track state changes
+  useEffect(() => {
+    console.log('=== SELECTED USER TYPE CHANGED ===');
+    console.log('New selectedUserType:', selectedUserType);
+    console.log('getUserTypeInfo() result:', getUserTypeInfo());
+    console.log('===================================');
+  }, [selectedUserType]);
+
   // User type selection handlers
   const handleCasesSubmittedClick = () => {
     console.log('Switching to plaintiff view');
