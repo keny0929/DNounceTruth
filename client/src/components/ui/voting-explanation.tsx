@@ -7,7 +7,8 @@ import {
   XCircle, 
   Scale,
   Eye,
-  Shield
+  Shield,
+  AlertTriangle
 } from "lucide-react";
 
 export function VotingExplanation() {
@@ -100,6 +101,21 @@ export function VotingExplanation() {
 
         <Separator />
 
+        {/* Badge System Warning */}
+        <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
+          <h3 className="font-semibold text-lg flex items-center space-x-2 text-red-700 dark:text-red-300 mb-3">
+            <AlertTriangle className="h-5 w-5" />
+            <span>Voter Quality Badge System</span>
+          </h3>
+          <div className="space-y-2 text-sm text-red-600 dark:text-red-400">
+            <p><strong>5-Downvote Badge of Shame:</strong> Get 5+ downvotes on your explanation → automatic 1-year "⚠️ Low-Quality Voter" badge</p>
+            <p><strong>33% Voter Trigger + Public Execution:</strong> If 33% of voters flag you + 50% public approval → permanent "CONVICTED Low-Quality Voter" badge</p>
+            <p className="font-medium">Poor explanations damage your reputation permanently. Write thoughtful, detailed reasoning.</p>
+          </div>
+        </div>
+
+        <Separator />
+
         {/* Your Responsibility */}
         <div className="space-y-4">
           <h3 className="font-semibold text-lg flex items-center space-x-2">
@@ -121,10 +137,10 @@ export function VotingExplanation() {
             <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
               <div className="flex items-center space-x-2 mb-3">
                 <Shield className="h-5 w-5 text-purple-500" />
-                <h4 className="font-medium text-purple-700 dark:text-purple-300">Explain Your Decision (Optional)</h4>
+                <h4 className="font-medium text-purple-700 dark:text-purple-300">Explain Your Decision (Effectively Required)</h4>
               </div>
               <p className="text-sm text-purple-600 dark:text-purple-400">
-                Writing detailed reasoning is highly recommended but not required. Quality explanations help build community trust and avoid downvotes.
+                While technically optional, quality explanations are essential to avoid community downvotes. Poor or missing explanations lead to shame badges that damage your reputation permanently.
               </p>
             </div>
           </div>
