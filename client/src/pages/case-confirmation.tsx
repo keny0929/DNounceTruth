@@ -173,19 +173,37 @@ export default function CaseConfirmation() {
           </CardContent>
         </Card>
 
-        {/* Important Notices */}
-        <Card className="mb-8 border-yellow-200 bg-yellow-50">
+        {/* Important Legal Disclaimers */}
+        <Card className="mb-8 border-red-200 bg-red-50">
           <CardContent className="p-6">
             <div className="flex items-start space-x-3">
-              <AlertTriangle className="h-5 w-5 text-yellow-600 flex-shrink-0 mt-0.5" />
+              <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0 mt-0.5" />
               <div>
-                <h3 className="font-semibold text-yellow-900 mb-2">Important Legal Reminders</h3>
-                <ul className="text-sm text-yellow-800 space-y-1">
-                  <li>• You have certified this information under penalty of perjury</li>
-                  <li>• False accusations may result in defamation liability</li>
-                  <li>• The defendant has the right to request deletion through community voting</li>
-                  <li>• All evidence will be permanently stored and may be used in legal proceedings</li>
-                </ul>
+                <h3 className="font-semibold text-red-900 mb-3">Important Legal Disclaimers & Responsibilities</h3>
+                
+                <div className="space-y-4 text-sm text-red-800">
+                  <div>
+                    <h4 className="font-semibold mb-2">Your Legal Responsibilities:</h4>
+                    <ul className="space-y-1">
+                      <li>• You have certified this information under penalty of perjury</li>
+                      <li>• False accusations may result in defamation liability</li>
+                      <li>• By submitting this case, you acknowledge your intent is to warn and protect others from potential harm based on your genuine experience</li>
+                      <li>• All evidence will be permanently stored and may be used in legal proceedings</li>
+                    </ul>
+                  </div>
+                  
+                  <div className="border-t border-red-300 pt-3">
+                    <h4 className="font-semibold mb-2">Platform Disclaimers:</h4>
+                    <ul className="space-y-1">
+                      <li>• <strong>DNounce is not responsible for any legal action taken against you</strong> as a result of your submission, including but not limited to defamation, harassment, or privacy violation claims <strong>by defendants or third parties</strong></li>
+                      <li>• <strong>Defendants may pursue legal action directly against you</strong> for your submissions, and DNounce cannot protect you from such actions</li>
+                      <li>• You assume full legal responsibility for the content of your submission and any consequences thereof</li>
+                      <li>• <strong>DNounce serves only as moderators and intermediaries</strong> - we do not endorse, guarantee, or verify the truthfulness of user content beyond technical authenticity</li>
+                      <li>• We are not liable for content accuracy, user disputes, or resulting legal proceedings</li>
+                      <li>• The defendant has the right to request deletion through community voting</li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </CardContent>

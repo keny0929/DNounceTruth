@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Search, FileText, Shield, Clock, Users, Scale, Upload, Bot, Gavel, User, Calendar, MessageSquare, ShieldCheck, MapPin, Vote } from "lucide-react";
+import { Search, FileText, Shield, Clock, Users, Scale, Upload, Bot, Gavel, User, Calendar, MessageSquare, ShieldCheck, MapPin, Vote, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -65,6 +65,13 @@ export default function Landing() {
                 data-testid="nav-guidelines"
               >
                 Guidelines
+              </button>
+              <button 
+                onClick={() => scrollToSection('legal-disclaimers')}
+                className="text-gray-700 hover:text-primary transition-colors"
+                data-testid="nav-legal"
+              >
+                Legal
               </button>
               <button 
                 onClick={() => scrollToSection('about')}
@@ -623,6 +630,103 @@ export default function Landing() {
         </div>
       </section>
 
+      {/* Legal Disclaimers Section - Checkbox Format */}
+      <section className="py-16 bg-red-50 border-t border-red-200" id="legal-disclaimers">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <AlertTriangle className="h-12 w-12 text-red-600 mx-auto mb-4" />
+            <h2 className="text-3xl font-bold text-red-900 mb-4">Legal Acknowledgment Required</h2>
+            <p className="text-lg text-red-700">
+              Please read and acknowledge these important legal notices before using DNounce
+            </p>
+          </div>
+
+          <div className="bg-white p-8 rounded-lg border border-red-200 space-y-6">
+            {/* User Responsibilities Checkbox */}
+            <div className="border-b border-gray-200 pb-6">
+              <div className="flex items-start space-x-3">
+                <input 
+                  type="checkbox" 
+                  required 
+                  className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                  data-testid="checkbox-user-responsibilities"
+                />
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-red-900 mb-3 flex items-center">
+                    <Scale className="h-5 w-5 mr-2" />
+                    I acknowledge my legal responsibilities (Required)
+                  </h3>
+                  <ul className="space-y-2 text-sm text-red-800">
+                    <li>• I must certify all information under penalty of perjury</li>
+                    <li>• I understand false accusations may result in defamation liability and legal action against me</li>
+                    <li>• My intent is to warn and protect others from potential harm based on genuine experience</li>
+                    <li>• I assume full legal responsibility for my submissions and any consequences</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Platform Disclaimers Checkbox */}
+            <div className="border-b border-gray-200 pb-6">
+              <div className="flex items-start space-x-3">
+                <input 
+                  type="checkbox" 
+                  required 
+                  className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                  data-testid="checkbox-platform-disclaimers"
+                />
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-red-900 mb-3 flex items-center">
+                    <ShieldCheck className="h-5 w-5 mr-2" />
+                    I understand platform disclaimers (Required)
+                  </h3>
+                  <ul className="space-y-2 text-sm text-red-800">
+                    <li>• <strong>DNounce is not responsible for any legal action taken against me</strong> by defendants or third parties</li>
+                    <li>• <strong>Defendants may pursue legal action directly against me</strong> for defamation, harassment, or other claims</li>
+                    <li>• <strong>DNounce serves only as moderators and intermediaries</strong> - they do not endorse content or guarantee accuracy</li>
+                    <li>• DNounce only verifies technical authenticity, not the truthfulness of claims</li>
+                    <li>• I am solely responsible for compliance with all applicable laws</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            {/* Defendant Legal Action Checkbox */}
+            <div>
+              <div className="flex items-start space-x-3">
+                <input 
+                  type="checkbox" 
+                  required 
+                  className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                  data-testid="checkbox-defendant-action"
+                />
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-red-900 mb-3 flex items-center">
+                    <Gavel className="h-5 w-5 mr-2" />
+                    I understand defendants may take legal action (Required)
+                  </h3>
+                  <div className="space-y-2 text-sm text-red-800">
+                    <p>I specifically acknowledge that:</p>
+                    <ul className="space-y-1 ml-4">
+                      <li>• Defendants may hire lawyers and sue me personally for my submissions</li>
+                      <li>• DNounce cannot defend me or protect me from such legal action</li>
+                      <li>• DNounce's role is limited to being moderators and technical intermediaries</li>
+                      <li>• I will be personally responsible for defending any legal challenges to my submissions</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-red-700 font-medium">
+              By checking all boxes above, you confirm understanding of these legal responsibilities and platform limitations.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="bg-gray-900 text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -651,10 +755,10 @@ export default function Landing() {
             <div>
               <h4 className="font-semibold mb-4">Legal</h4>
               <ul className="space-y-2 text-sm text-gray-300">
+                <li><button onClick={() => scrollToSection('legal-disclaimers')} className="hover:text-white transition-colors">Legal Disclaimers</button></li>
                 <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
                 <li><a href="#" className="hover:text-white transition-colors">Content Policy</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Legal Disclaimers</a></li>
               </ul>
             </div>
 

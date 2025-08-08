@@ -310,6 +310,46 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Legal Acknowledgment Notice */}
+        <div className="mb-8">
+          <div className="max-w-4xl mx-auto bg-red-50 border border-red-200 rounded-lg p-6">
+            <div className="flex items-start space-x-3">
+              <input 
+                type="checkbox" 
+                className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                data-testid="checkbox-legal-acknowledgment"
+              />
+              <div className="flex-1">
+                <h3 className="text-lg font-semibold text-red-900 mb-3 flex items-center">
+                  <AlertTriangle className="h-5 w-5 mr-2" />
+                  Legal Acknowledgment Required for Platform Use
+                </h3>
+                <div className="grid md:grid-cols-2 gap-4 text-sm text-red-800">
+                  <div>
+                    <h4 className="font-semibold mb-2">I acknowledge that:</h4>
+                    <ul className="space-y-1">
+                      <li>• I certify information under penalty of perjury</li>
+                      <li>• I assume full legal responsibility for submissions</li>
+                      <li>• My intent is to warn and protect others based on genuine experience</li>
+                    </ul>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-2">I understand that:</h4>
+                    <ul className="space-y-1">
+                      <li>• <strong>DNounce is not responsible for legal action against me</strong></li>
+                      <li>• <strong>Defendants may pursue legal action directly against me</strong></li>
+                      <li>• <strong>DNounce serves only as moderators and intermediaries</strong></li>
+                    </ul>
+                  </div>
+                </div>
+                <p className="text-xs text-red-700 font-medium mt-3">
+                  Check this box to confirm you understand these responsibilities before using any platform features.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Quick Links */}
         <section className="mb-12">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
