@@ -11,6 +11,7 @@ import SubmitCase from "@/pages/submit-case";
 import Activity from "@/pages/activity";
 import DefendantProfile from "@/pages/defendant-profile";
 import CaseDetail from "@/pages/case-detail";
+import CaseConfirmation from "@/pages/case-confirmation";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -33,6 +34,7 @@ function Router() {
           <Route path="/activity" component={Activity} />
           <Route path="/defendant/:id" component={DefendantProfile} />
           <Route path="/case/:id" component={CaseDetail} />
+          <Route path="/case-confirmation" component={CaseConfirmation} />
         </>
       )}
       <Route component={NotFound} />

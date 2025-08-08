@@ -1,266 +1,246 @@
-import { useEffect } from "react";
-import { useParams, Link } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { CaseCard } from "@/components/case-card";
-import { User, MapPin, ArrowLeft, Building2, Calendar, MessageSquare, ShieldCheck } from "lucide-react";
+import { FileText, User, MapPin, ArrowLeft, Building2, Calendar, MessageSquare, ShieldCheck, Bookmark, Star, ThumbsUp, ThumbsDown, Clock } from "lucide-react";
+import { Link, useRoute } from "wouter";
 
 export default function DefendantProfile() {
-  const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [, params] = useRoute("/defendant/:id");
+  const defendantId = params?.id;
 
-  const { data: defendant, isLoading: defendantLoading, error: defendantError } = useQuery({
-    queryKey: ["/api/defendants", id],
-  });
-
-  const { data: cases, isLoading: casesLoading } = useQuery({
-    queryKey: ["/api/defendants", id, "cases"],
-    enabled: !!defendant,
-  });
-
-  if (defendantLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading defendant profile...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (defendantError || !defendant) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        {/* Header */}
-        <header className="bg-white shadow-sm border-b border-gray-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex justify-between items-center h-16">
-              <Link href="/">
-                <div className="flex items-center space-x-3 cursor-pointer">
-                  <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
-                    D
-                  </div>
-                  <div>
-                    <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
-                    <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
-                  </div>
-                </div>
-              </Link>
-
-              <nav className="hidden md:flex items-center space-x-8">
-                <Link href="/search">
-                  <Button variant="ghost" data-testid="nav-search">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Back to Search
-                  </Button>
-                </Link>
-              </nav>
-
-              <div className="flex items-center space-x-3">
-                <Button 
-                  variant="outline" 
-                  onClick={() => window.location.href = '/api/login'}
-                  data-testid="button-login"
-                >
-                  Login
-                </Button>
-              </div>
-            </div>
-          </div>
-        </header>
-
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <Card>
-            <CardContent className="text-center py-12">
-              <User className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Defendant Not Found</h3>
-              <p className="text-gray-600 mb-4">
-                The defendant profile you're looking for doesn't exist or has been removed.
-              </p>
-              <Link href="/search">
-                <Button data-testid="button-back-to-search">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Search
-                </Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </main>
-      </div>
-    );
-  }
-
-  const getScoreColor = (score: number) => {
-    if (score >= 7) return "text-red-800 bg-red-100";
-    if (score >= 4) return "text-yellow-800 bg-yellow-100";
-    return "text-green-800 bg-green-100";
+  // Mock defendant data - matching RMP design
+  const defendant = {
+    id: defendantId,
+    name: "Peter Gregory",
+    title: "Professor",
+    subject: "Mathematics",
+    organization: "Baruch College",
+    department: "Mathematics department", 
+    location: "New York, NY",
+    profileImage: null,
+    totalCases: 15,
+    verifiedCases: 12,
+    wouldTakeAgain: 89,
+    levelOfDifficulty: 2.2,
+    overallRating: 4.1,
+    tags: ["AMAZING LECTURES", "RESPECTED", "GIVES GOOD FEEDBACK", "CARING", "CLEAR GRADING CRITERIA"]
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <Link href="/">
-              <div className="flex items-center space-x-3 cursor-pointer">
-                <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
-                  D
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
-                  <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
-                </div>
-              </div>
-            </Link>
+  const cases = [
+    {
+      id: "case_001",
+      title: "Unprofessional behavior during office hours",
+      type: "Professional Misconduct",
+      submittedDate: "2024-01-15",
+      status: "verified",
+      upvotes: 23,
+      downvotes: 2,
+      preview: "During my visit to office hours, Professor Gregory was dismissive and condescending when I asked for clarification on assignment requirements..."
+    },
+    {
+      id: "case_002", 
+      title: "Grade manipulation and favoritism",
+      type: "Academic Misconduct",
+      submittedDate: "2024-01-08",
+      status: "under_review",
+      upvotes: 18,
+      downvotes: 7,
+      preview: "Evidence suggests that Professor Gregory has been giving higher grades to students who attend his personal tutoring sessions..."
+    },
+    {
+      id: "case_003",
+      title: "Inappropriate comments during lectures",
+      type: "Harassment",
+      submittedDate: "2023-12-22",
+      status: "verified",
+      upvotes: 45,
+      downvotes: 3,
+      preview: "Multiple instances of Professor Gregory making inappropriate remarks about students' appearances and personal lives during mathematics lectures..."
+    }
+  ];
 
-            <nav className="hidden md:flex items-center space-x-8">
-              <Link href="/search">
-                <Button variant="ghost" data-testid="nav-search">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
-                  Back to Search
+  return (
+    <div className="min-h-screen bg-white">
+      {/* Header - RMP Style */}
+      <header className="bg-white border-b border-gray-200">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-3">
+            <div className="flex items-center space-x-4">
+              <Link href="/">
+                <Button variant="ghost" size="sm" className="text-gray-600">
+                  <ArrowLeft className="h-4 w-4 mr-1" />
+                  Back
                 </Button>
               </Link>
               <Link href="/">
-                <Button variant="ghost" data-testid="nav-home">Home</Button>
+                <div className="bg-black text-white px-3 py-1 rounded text-sm font-bold">
+                  DNounce
+                </div>
               </Link>
-            </nav>
-
-            <div className="flex items-center space-x-3">
-              <Button 
-                variant="outline" 
-                onClick={() => window.location.href = '/api/login'}
-                data-testid="button-login-profile"
-              >
-                Login
+            </div>
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" size="sm">
+                <Bookmark className="h-4 w-4" />
               </Button>
+              <span className="text-sm text-gray-600">
+                {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email}
+              </span>
+              <Link href="/api/logout">
+                <Button variant="outline" size="sm">Log Out</Button>
+              </Link>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Profile Header */}
-        <Card className="mb-8">
-          <CardContent className="p-8">
-            <div className="flex items-start justify-between mb-6">
-              <div className="flex items-center space-x-4">
-                <div className="w-20 h-20 bg-gray-300 rounded-xl flex items-center justify-center">
-                  {defendant.profileImageUrl ? (
-                    <img
-                      src={defendant.profileImageUrl}
-                      alt={defendant.name}
-                      className="w-20 h-20 rounded-xl object-cover"
-                    />
-                  ) : (
-                    <User className="text-gray-500 h-8 w-8" />
-                  )}
-                </div>
-                <div>
-                  <h1 className="text-3xl font-bold text-gray-900 mb-2" data-testid="text-defendant-name">
-                    {defendant.name}
-                  </h1>
-                  {defendant.organization && (
-                    <p className="text-lg text-gray-600 flex items-center mb-1" data-testid="text-defendant-organization">
-                      <Building2 className="h-4 w-4 mr-2" />
-                      {defendant.organization}
-                    </p>
-                  )}
-                  {defendant.location && (
-                    <p className="text-sm text-gray-500 flex items-center">
-                      <MapPin className="h-3 w-3 mr-1" />
-                      {defendant.location}
-                    </p>
-                  )}
-                </div>
-              </div>
-              
-              {/* DNounce Score */}
-              <div className="text-center">
-                <div className={`text-4xl font-bold w-24 h-24 rounded-full flex items-center justify-center mb-2 ${getScoreColor(parseFloat(defendant.dnounceScore || '0'))}`}>
-                  {parseFloat(defendant.dnounceScore || '0').toFixed(1)}
-                </div>
-                <p className="text-sm font-medium text-gray-600">DNounce Score</p>
-                <p className="text-xs text-gray-500">
-                  Based on {defendant.totalCases || 0} cases
-                </p>
-              </div>
-            </div>
+      {/* Breadcrumb */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+        <div className="flex items-center text-sm text-gray-600">
+          <Link href="/" className="hover:text-primary">Home</Link>
+          <span className="mx-2">/</span>
+          <span className="font-medium text-gray-900">{defendant.name}</span>
+        </div>
+      </div>
 
-            {/* Case Statistics */}
-            <div className="bg-gray-50 rounded-xl p-6">
-              <h2 className="font-semibold text-gray-900 mb-4">Case Breakdown</h2>
-              <div className="grid grid-cols-3 gap-4 text-center">
-                <div>
-                  <div className="text-3xl font-bold text-gray-900" data-testid="text-total-cases">
-                    {defendant.totalCases || 0}
-                  </div>
-                  <p className="text-sm text-gray-600">Total Cases</p>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-accent" data-testid="text-evidence-based">
-                    {defendant.evidenceBasedCases || 0}
-                  </div>
-                  <p className="text-sm text-gray-600">Evidence-Based</p>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-warning" data-testid="text-opinion-based">
-                    {defendant.opinionBasedCases || 0}
-                  </div>
-                  <p className="text-sm text-gray-600">Opinion-Based</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+      {/* Main Profile Section - RMP Style */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        {/* Top Section with Name and Action Buttons */}
+        <div className="flex items-center justify-between mb-6">
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">{defendant.name}</h1>
+            <p className="text-lg text-gray-600">
+              {defendant.title} in the <span className="underline cursor-pointer text-blue-600">{defendant.department}</span> at <span className="underline cursor-pointer text-blue-600">{defendant.organization}</span>
+            </p>
+          </div>
+          <div className="flex space-x-3">
+            <Link href={`/submit-case?defendant=${defendantId}`}>
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white px-6">
+                Rate
+              </Button>
+            </Link>
+            <Button variant="outline" className="px-6">
+              Compare
+            </Button>
+          </div>
+        </div>
+
+        {/* Rating Cards - RMP Style */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+          {/* Left Rating Card */}
+          <div className="text-center">
+            <div className="text-6xl font-bold text-gray-900 mb-2">{defendant.wouldTakeAgain}%</div>
+            <div className="text-lg text-gray-600">Would take again</div>
+          </div>
+
+          {/* Right Rating Card */}
+          <div className="text-center">
+            <div className="text-6xl font-bold text-gray-900 mb-2">{defendant.levelOfDifficulty}</div>
+            <div className="text-lg text-gray-600">Level of Difficulty</div>
+          </div>
+        </div>
+
+        {/* Professor Link */}
+        <div className="mb-6">
+          <div className="text-lg font-medium text-gray-900 underline cursor-pointer">
+            I'm Professor {defendant.name.split(' ')[1]}
+          </div>
+        </div>
+
+        {/* Top Tags Section */}
+        <div className="mb-8">
+          <h2 className="text-xl font-bold text-gray-900 mb-4">{defendant.name.split(' ')[1]}'s Top Tags</h2>
+          <div className="flex flex-wrap gap-3">
+            {defendant.tags.map((tag, index) => (
+              <Badge 
+                key={index} 
+                variant="secondary" 
+                className="bg-gray-200 text-gray-800 px-4 py-2 text-sm font-medium rounded-full"
+              >
+                {tag}
+              </Badge>
+            ))}
+          </div>
+        </div>
 
         {/* Cases Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between">
-              <span>Cases</span>
-              <Badge variant="secondary" data-testid="badge-case-count">
-                {cases?.length || 0} published cases
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            {casesLoading ? (
-              <div className="text-center py-8">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-gray-600">Loading cases...</p>
-              </div>
-            ) : !cases || cases.length === 0 ? (
-              <div className="text-center py-12">
-                <MessageSquare className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="text-lg font-medium text-gray-900 mb-2">No Cases Published</h3>
-                <p className="text-gray-600 mb-4">
-                  No verified cases have been published for this defendant yet.
-                </p>
-                <div className="text-sm text-gray-500 space-y-1">
-                  <p>Cases may still be under verification or pending publication.</p>
-                  <p>Only verified cases with completed evidence review are displayed.</p>
-                </div>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {cases.map((caseItem: any, index: number) => (
-                  <CaseCard 
-                    key={caseItem.id || index} 
-                    case={caseItem} 
-                    showDefendantInfo={false}
-                    data-testid={`case-card-${index}`}
-                  />
-                ))}
-              </div>
-            )}
+        <div className="mb-8">
+          <h2 className="text-2xl font-bold text-gray-900 mb-6">Cases ({cases.length})</h2>
+          <div className="space-y-6">
+            {cases.map((case_item) => (
+              <Card key={case_item.id} className="border border-gray-200 hover:border-gray-300 transition-colors cursor-pointer">
+                <CardContent className="p-6">
+                  <div className="flex items-start justify-between mb-4">
+                    <div className="flex-1">
+                      <Link href={`/case/${case_item.id}`}>
+                        <h3 className="text-lg font-semibold text-gray-900 hover:text-primary mb-2">
+                          {case_item.title}
+                        </h3>
+                      </Link>
+                      <div className="flex items-center space-x-4 mb-3">
+                        <Badge variant={case_item.status === 'verified' ? 'default' : 'secondary'}>
+                          {case_item.status === 'verified' ? 'Verified' : 'Under Review'}
+                        </Badge>
+                        <Badge variant="outline">{case_item.type}</Badge>
+                        <div className="flex items-center text-sm text-gray-500">
+                          <Calendar className="h-4 w-4 mr-1" />
+                          {new Date(case_item.submittedDate).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <p className="text-gray-600 text-sm leading-relaxed mb-4">
+                        {case_item.preview}
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                    <div className="flex items-center space-x-4">
+                      <div className="flex items-center space-x-1">
+                        <ThumbsUp className="h-4 w-4 text-green-600" />
+                        <span className="text-sm font-medium text-green-600">{case_item.upvotes}</span>
+                      </div>
+                      <div className="flex items-center space-x-1">
+                        <ThumbsDown className="h-4 w-4 text-red-600" />
+                        <span className="text-sm font-medium text-red-600">{case_item.downvotes}</span>
+                      </div>
+                      <div className="text-sm text-gray-500">
+                        Community Score: {((case_item.upvotes / (case_item.upvotes + case_item.downvotes)) * 100).toFixed(0)}%
+                      </div>
+                    </div>
+                    <Link href={`/case/${case_item.id}`}>
+                      <Button variant="outline" size="sm">
+                        View Details
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+
+        {/* Submit Case CTA */}
+        <Card className="bg-gradient-to-r from-blue-50 to-primary/5 border-blue-200">
+          <CardContent className="p-6 text-center">
+            <h3 className="text-xl font-semibold text-gray-900 mb-2">
+              Have experience with {defendant.name}?
+            </h3>
+            <p className="text-gray-600 mb-4">
+              Help the community by sharing your experience and evidence.
+            </p>
+            <Link href={`/submit-case?defendant=${defendantId}`}>
+              <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                Submit Your Case
+              </Button>
+            </Link>
           </CardContent>
         </Card>
-      </main>
+      </div>
     </div>
   );
 }

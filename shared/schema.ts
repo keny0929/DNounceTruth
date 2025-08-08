@@ -44,15 +44,30 @@ export const users = pgTable("users", {
 export const defendants = pgTable("defendants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
-  email: varchar("email"),
-  phoneNumber: varchar("phone_number"),
+  title: varchar("title"),
   organization: varchar("organization"),
+  department: varchar("department"),
   location: varchar("location"),
+  email: varchar("email"),
+  phone: varchar("phone"),
+  profileImageUrl: varchar("profile_image_url"),
+  // Deduplication fields
+  normalizedName: varchar("normalized_name").notNull(), // Lowercase, no spaces
+  normalizedEmail: varchar("normalized_email"), // Lowercase
+  normalizedPhone: varchar("normalized_phone"), // Numbers only
+  normalizedOrganization: varchar("normalized_organization"), // Lowercase, no spaces
+  // Legacy scoring fields
   dnounceScore: decimal("dnounce_score", { precision: 3, scale: 1 }).default('0.0'),
   totalCases: integer("total_cases").default(0),
   evidenceBasedCases: integer("evidence_based_cases").default(0),
   opinionBasedCases: integer("opinion_based_cases").default(0),
-  profileImageUrl: varchar("profile_image_url"),
+  // Verification status
+  isVerified: boolean("is_verified").default(false),
+  verificationMethod: varchar("verification_method"), // "email", "phone", "manual", etc.
+  verifiedAt: timestamp("verified_at"),
+  // Merge tracking
+  mergedIntoId: varchar("merged_into_id").references(() => defendants.id),
+  mergedAt: timestamp("merged_at"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -2,6 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
+import { checkForDuplicateDefendant, createDefendantWithNormalization } from "./defendantMatcher";
+import { insertCaseSchema } from "@shared/schema";
 import { 
   insertDefendantSchema, 
   insertCaseSchema, 
@@ -25,6 +27,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user:", error);
       res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
+  // Check for duplicate defendants before creating cases
+  app.post("/api/defendants/check-duplicate", isAuthenticated, async (req, res) => {
+    try {
+      const { name, email, phone, organization, title, department } = req.body;
+      
+      if (!name) {
+        return res.status(400).json({ message: "Name is required" });
+      }
+
+      const matchResult = await checkForDuplicateDefendant({
+        name,
+        email,
+        phone,
+        organization,
+        title,
+        department,
+      });
+
+      res.json(matchResult);
+    } catch (error) {
+      console.error("Error checking for duplicate defendant:", error);
+      res.status(500).json({ message: "Failed to check for duplicates" });
     }
   });
 
@@ -71,39 +98,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Case routes
+  // Case routes with deduplication
   app.post('/api/cases', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
       
       // Validate request body
-      const caseData = insertCaseSchema.parse({
-        ...req.body,
-        submitterId: userId,
-      });
-
-      // Check if defendant exists, create if not
-      let defendant = await storage.getDefendantByEmail(req.body.defendantEmail);
-      if (!defendant) {
-        defendant = await storage.createDefendant({
-          name: req.body.defendantName,
-          email: req.body.defendantEmail,
-          organization: req.body.organization || null,
-          location: req.body.location || null,
+      const result = insertCaseSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({
+          message: "Invalid input",
+          errors: result.error.issues,
         });
       }
 
-      // Create the case
-      const newCase = await storage.createCase({
+      const caseData = result.data;
+      
+      // Check if defendant already exists or create new one with deduplication
+      let defendantId = caseData.defendantId;
+      
+      if (!defendantId && req.body.defendantInfo) {
+        const { name, email, phone, organization, title, department } = req.body.defendantInfo;
+        
+        // Check for duplicates first
+        const matchResult = await checkForDuplicateDefendant({
+          name,
+          email,
+          phone,
+          organization,
+          title,
+          department,
+        });
+
+        if (matchResult.isExactMatch && matchResult.existingDefendantId) {
+          defendantId = matchResult.existingDefendantId;
+        } else {
+          // Create new defendant with normalized fields
+          defendantId = await createDefendantWithNormalization({
+            name,
+            email,
+            phone,
+            organization,
+            title,
+            department,
+          });
+        }
+      }
+
+      const caseId = await storage.createCase({
         ...caseData,
-        defendantId: defendant.id,
+        defendantId,
+        submitterId: userId,
       });
 
-      res.status(201).json(newCase);
+      res.status(201).json({ 
+        id: caseId,
+        defendantId,
+        duplicateCheck: req.body.defendantInfo ? {
+          foundExistingDefendant: !!defendantId && defendantId !== caseData.defendantId
+        } : undefined
+      });
     } catch (error) {
-      if (error instanceof z.ZodError) {
-        return res.status(400).json({ message: "Invalid input", errors: error.errors });
-      }
       console.error("Error creating case:", error);
       res.status(500).json({ message: "Failed to create case" });
     }
