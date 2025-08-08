@@ -35,6 +35,7 @@ export interface IStorage {
   // User operations (IMPORTANT: mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserProfile(userId: string, profileData: Partial<User>): Promise<User>;
   updateUserRating(userId: string, role: 'plaintiff' | 'community_member' | 'voter' | 'defendant', newRating: number): Promise<User>;
   getCasesReceivedByUser(userId: string): Promise<Case[]>;
   
@@ -123,6 +124,19 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async updateUserProfile(userId: string, profileData: Partial<User>): Promise<User> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({
+        ...profileData,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return updatedUser;
+  }
+
   async updateUserRating(userId: string, role: 'plaintiff' | 'community_member' | 'voter' | 'defendant', newRating: number): Promise<User> {
     const updates: any = { updatedAt: new Date() };
     
@@ -156,18 +170,43 @@ export class DatabaseStorage implements IStorage {
 
   // Get cases where user is the defendant (by matching defendant email with user email)
   async getCasesReceivedByUser(userId: string): Promise<Case[]> {
-    const user = await this.getUser(userId);
-    if (!user?.email) return [];
+    try {
+      const user = await this.getUser(userId);
+      if (!user?.email) return [];
 
-    return db
-      .select()
-      .from(cases)
-      .innerJoin(defendants, eq(cases.defendantId, defendants.id))
-      .where(and(
-        eq(defendants.email, user.email),
-        eq(cases.verificationStatus, 'verified')
-      ))
-      .orderBy(desc(cases.publishedAt));
+      const result = await db
+        .select({
+          id: cases.id,
+          title: cases.title,
+          summary: cases.summary,
+          relationshipType: cases.relationshipType,
+          isEvidenceBased: cases.isEvidenceBased,
+          verificationStatus: cases.verificationStatus,
+          publishedAt: cases.publishedAt,
+          commentCount: cases.commentCount,
+          defendantId: cases.defendantId,
+          submitterId: cases.submitterId,
+          createdAt: cases.createdAt,
+          updatedAt: cases.updatedAt,
+          isAnonymous: cases.isAnonymous,
+          aiVerificationScore: cases.aiVerificationScore,
+          verificationDeadline: cases.verificationDeadline,
+          preNotificationSent: cases.preNotificationSent,
+          defendantNotified: cases.defendantNotified
+        })
+        .from(cases)
+        .innerJoin(defendants, eq(cases.defendantId, defendants.id))
+        .where(and(
+          eq(defendants.email, user.email),
+          eq(cases.verificationStatus, 'verified')
+        ))
+        .orderBy(desc(cases.publishedAt));
+
+      return result;
+    } catch (error) {
+      console.error("Error in getCasesReceivedByUser:", error);
+      return [];
+    }
   }
 
   // Defendant operations

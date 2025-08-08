@@ -33,6 +33,10 @@ export const users = pgTable("users", {
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
+  displayName: varchar("display_name"),
+  bio: text("bio"),
+  location: varchar("location"),
+  preferredContactMethod: varchar("preferred_contact_method").default('platform'),
   profileImageUrl: varchar("profile_image_url"),
   // Badge system for voter quality moderation
   lowQualityBadgeCount: integer("low_quality_badge_count").default(0),

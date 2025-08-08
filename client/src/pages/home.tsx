@@ -76,7 +76,9 @@ export default function Home() {
                       </div>
                     )}
                     <span className="text-sm text-gray-700" data-testid="text-user-name">
-                      {safeUser?.firstName ? `${safeUser.firstName} ${safeUser.lastName || ''}`.trim() : safeUser?.email || 'User'}
+                      {safeUser?.displayName || 
+                       (safeUser?.firstName ? `${safeUser.firstName} ${safeUser.lastName || ''}`.trim() : safeUser?.email || 'User')
+                      }
                     </span>
                     <ChevronDown className="h-4 w-4 text-gray-500" />
                   </Button>
@@ -86,6 +88,12 @@ export default function Home() {
                     <DropdownMenuItem className="cursor-pointer" data-testid="menu-activity">
                       <FileText className="mr-2 h-4 w-4" />
                       My Activity
+                    </DropdownMenuItem>
+                  </Link>
+                  <Link href="/profile-setup">
+                    <DropdownMenuItem className="cursor-pointer" data-testid="menu-profile">
+                      <User className="mr-2 h-4 w-4" />
+                      Profile Setup
                     </DropdownMenuItem>
                   </Link>
                   <DropdownMenuItem className="cursor-pointer" data-testid="menu-settings">

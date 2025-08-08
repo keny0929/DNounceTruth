@@ -12,6 +12,7 @@ import Activity from "@/pages/activity";
 import DefendantProfile from "@/pages/defendant-profile";
 import CaseDetail from "@/pages/case-detail";
 import CaseConfirmation from "@/pages/case-confirmation";
+import ProfileSetup from "@/pages/profile-setup";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -35,6 +36,7 @@ function Router() {
           <Route path="/defendant/:id" component={DefendantProfile} />
           <Route path="/case/:id" component={CaseDetail} />
           <Route path="/case-confirmation" component={CaseConfirmation} />
+          <Route path="/profile-setup" component={ProfileSetup} />
         </>
       )}
       <Route component={NotFound} />

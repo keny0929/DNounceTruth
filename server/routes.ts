@@ -30,6 +30,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User profile update route
+  app.put('/api/user/profile', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { firstName, lastName, displayName, bio, location, preferredContactMethod } = req.body;
+      
+      const updatedUser = await storage.updateUserProfile(userId, {
+        firstName,
+        lastName,
+        displayName,
+        bio,
+        location,
+        preferredContactMethod
+      });
+      
+      res.json(updatedUser);
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   // Check for duplicate defendants before creating cases
   app.post("/api/defendants/check-duplicate", isAuthenticated, async (req, res) => {
     try {
