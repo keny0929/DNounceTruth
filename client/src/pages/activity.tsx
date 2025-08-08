@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function ActivityPage() {
@@ -118,29 +119,48 @@ export default function ActivityPage() {
             </nav>
 
             <div className="flex items-center space-x-3">
-              <div className="flex items-center space-x-2">
-                {user?.profileImageUrl ? (
-                  <img
-                    src={user.profileImageUrl}
-                    alt="Profile"
-                    className="w-8 h-8 rounded-full object-cover"
-                  />
-                ) : (
-                  <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
-                    <User className="h-4 w-4 text-gray-600" />
-                  </div>
-                )}
-                <span className="text-sm text-gray-700" data-testid="text-user-name">
-                  {user?.firstName || user?.email || 'User'}
-                </span>
-              </div>
-              <Button 
-                variant="outline" 
-                onClick={() => window.location.href = '/api/logout'}
-                data-testid="button-logout"
-              >
-                Logout
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="flex items-center space-x-2 hover:bg-gray-100" data-testid="button-user-menu">
+                    {user?.profileImageUrl ? (
+                      <img
+                        src={user.profileImageUrl}
+                        alt="Profile"
+                        className="w-8 h-8 rounded-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                        <User className="h-4 w-4 text-gray-600" />
+                      </div>
+                    )}
+                    <span className="text-sm text-gray-700" data-testid="text-user-name">
+                      {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-gray-500" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <Link href="/">
+                    <DropdownMenuItem className="cursor-pointer" data-testid="menu-home">
+                      <ArrowLeft className="mr-2 h-4 w-4" />
+                      Back to Home
+                    </DropdownMenuItem>
+                  </Link>
+                  <DropdownMenuItem className="cursor-pointer" data-testid="menu-settings">
+                    <Settings className="mr-2 h-4 w-4" />
+                    Settings
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem 
+                    className="cursor-pointer text-red-600 focus:text-red-600" 
+                    onClick={() => window.location.href = '/api/logout'}
+                    data-testid="menu-logout"
+                  >
+                    <LogOut className="mr-2 h-4 w-4" />
+                    Logout
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </div>
