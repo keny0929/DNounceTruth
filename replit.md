@@ -50,7 +50,7 @@ Preferred communication style: Simple, everyday language.
   - Pinned plaintiff/defendant debate (locked during voting)
   - Voter reasoning thread (only voters create top-level posts sorted by popularity, anyone can reply)
   - General public discussion (pure popularity sorting by upvotes + replies)
-- **Public Voting System**: Non-anonymous community voting on case dismissal requests with public reasoning and accountability
+- **Public Voting System**: Non-anonymous community voting on case dismissal requests with public reasoning and accountability, designed to protect both accusers and defendants through transparent community moderation
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS

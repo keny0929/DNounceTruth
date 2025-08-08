@@ -132,6 +132,53 @@ export function VotingExplanation() {
 
         <Separator />
 
+        {/* Defendant Protections */}
+        <div className="space-y-4">
+          <h3 className="font-semibold text-lg flex items-center space-x-2">
+            <Shield className="h-5 w-5" />
+            <span>How This System Protects Defendants</span>
+          </h3>
+          
+          <div className="grid md:grid-cols-2 gap-4">
+            <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
+              <h4 className="font-medium text-blue-700 dark:text-blue-300 mb-2">Right to Respond</h4>
+              <p className="text-sm text-blue-600 dark:text-blue-400">
+                Defendants get 48 hours to publicly defend themselves before voting begins. They can present counter-evidence and challenge accusations directly.
+              </p>
+            </div>
+
+            <div className="p-4 bg-green-50 dark:bg-green-900/20 rounded border border-green-200 dark:border-green-800">
+              <h4 className="font-medium text-green-700 dark:text-green-300 mb-2">Evidence-Only Cases</h4>
+              <p className="text-sm text-green-600 dark:text-green-400">
+                No rumors or hearsay allowed. Cases require verifiable evidence, protecting defendants from baseless accusations.
+              </p>
+            </div>
+
+            <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
+              <h4 className="font-medium text-purple-700 dark:text-purple-300 mb-2">Community Filter</h4>
+              <p className="text-sm text-purple-600 dark:text-purple-400">
+                The community can vote to drop weak cases. Frivolous or vindictive accusations get filtered out by public scrutiny.
+              </p>
+            </div>
+
+            <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded border border-orange-200 dark:border-orange-800">
+              <h4 className="font-medium text-orange-700 dark:text-orange-300 mb-2">Transparent Process</h4>
+              <p className="text-sm text-orange-600 dark:text-orange-400">
+                All votes and reasoning are public. Defendants can see exactly who voted against them and why, preventing secret persecution.
+              </p>
+            </div>
+          </div>
+
+          <div className="p-4 bg-gray-50 dark:bg-gray-900/20 rounded border">
+            <p className="text-sm text-gray-700 dark:text-gray-300">
+              <strong>Important:</strong> The voting system is designed to be a check against weak accusations, not a guilty verdict. 
+              Defendants have multiple layers of protection including notification rights, response time, evidence requirements, and community oversight.
+            </p>
+          </div>
+        </div>
+
+        <Separator />
+
         {/* Impact */}
         <div className="space-y-4">
           <h3 className="font-semibold text-lg">The Impact of Your Vote</h3>
