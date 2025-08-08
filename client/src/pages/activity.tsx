@@ -91,21 +91,13 @@ export default function ActivityPage() {
       <header className="bg-white shadow-sm border-b border-gray-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <Link href="/">
-                <Button variant="ghost" size="sm" data-testid="button-back-home">
-                  <ArrowLeft className="h-4 w-4 mr-2" />
-                  Back to Home
-                </Button>
-              </Link>
-              <div className="flex items-center space-x-3">
-                <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
-                  D
-                </div>
-                <div>
-                  <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
-                  <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
-                </div>
+            <div className="flex items-center space-x-3">
+              <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
+                D
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
+                <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
               </div>
             </div>
 
@@ -823,6 +815,19 @@ export default function ActivityPage() {
           </TabsContent>
         </Tabs>
       </main>
+      
+      {/* Floating Back Button - Bottom Center */}
+      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
+        <Link href="/">
+          <Button 
+            size="lg" 
+            className="rounded-full w-14 h-14 shadow-lg hover:shadow-xl transition-all duration-200 bg-primary hover:bg-primary/90" 
+            data-testid="button-back-home"
+          >
+            <ArrowLeft className="h-6 w-6" />
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }
