@@ -202,10 +202,10 @@ export default function SubmitCase() {
             </Alert>
 
             {/* Scroll Down Indicator */}
-            <div className="flex justify-center mb-6">
-              <div className="flex flex-col items-center text-gray-500">
-                <p className="text-sm mb-2">Fill out defendant information below</p>
-                <ChevronDown className="h-6 w-6 animate-bounce" />
+            <div className="flex justify-center mb-8 py-4">
+              <div className="flex flex-col items-center text-blue-600">
+                <p className="text-base font-medium mb-3">👇 Fill out defendant information below</p>
+                <ChevronDown className="h-8 w-8 animate-bounce text-blue-500" />
               </div>
             </div>
 
