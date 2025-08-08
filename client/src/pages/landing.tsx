@@ -401,6 +401,24 @@ export default function Landing() {
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8">
+            {/* Legal Warning */}
+            <Alert className="bg-red-50 border border-red-200 mb-6">
+              <AlertDescription>
+                <h3 className="font-semibold text-red-900 mb-2">⚠️ Legal Warning - False Accusations Have Serious Consequences</h3>
+                <div className="text-sm text-red-800 space-y-2">
+                  <p><strong>You may face legal action for:</strong></p>
+                  <ul className="list-disc ml-4 space-y-1">
+                    <li><strong>Defamation/Libel:</strong> Publishing false statements that damage someone's reputation</li>
+                    <li><strong>Intentional Infliction of Emotional Distress:</strong> Causing severe emotional harm through false accusations</li>
+                    <li><strong>Tortious Interference:</strong> Damaging someone's business relationships or employment</li>
+                    <li><strong>Filing False Reports:</strong> Submitting knowingly false information (where applicable)</li>
+                    <li><strong>Harassment:</strong> Persistent false accusations can constitute harassment</li>
+                  </ul>
+                  <p className="font-semibold">By submitting a case, you certify under penalty of perjury that all information is true and accurate to the best of your knowledge. Exaggerations, omissions of key facts, or deliberate misrepresentations can result in legal liability.</p>
+                </div>
+              </AlertDescription>
+            </Alert>
+
             {/* Verification Process Notice */}
             <Alert className="bg-blue-50 border border-blue-200 mb-8">
               <AlertDescription>
@@ -485,8 +503,29 @@ export default function Landing() {
                 </Alert>
               </div>
 
-              {/* Submission */}
+              {/* Legal Certification */}
               <div className="border-t border-gray-200 pt-6">
+                <div className="bg-gray-50 p-4 rounded-lg mb-6">
+                  <div className="flex items-start space-x-3">
+                    <input 
+                      type="checkbox" 
+                      required 
+                      className="mt-1"
+                      data-testid="checkbox-legal-certification"
+                    />
+                    <div className="text-sm text-gray-700">
+                      <p className="font-medium mb-2">Legal Certification (Required)</p>
+                      <p>I certify under penalty of perjury that:</p>
+                      <ul className="list-disc ml-4 mt-2 space-y-1">
+                        <li>All information provided is true and accurate to the best of my knowledge</li>
+                        <li>I have not exaggerated, omitted key facts, or made deliberate misrepresentations</li>
+                        <li>I understand that false accusations may result in legal action against me</li>
+                        <li>I have reviewed and agree to DNounce's Terms of Service and Content Policy</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-600 flex items-center">
                     <Clock className="mr-2 h-4 w-4" />
