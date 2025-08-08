@@ -174,19 +174,19 @@ export default function Home() {
                       <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 mt-1">
                         <div className="flex items-center">
                           <Star className="h-3 w-3 text-blue-500 mr-1" />
-                          <span>Plaintiff: 4.2/5</span>
+                          <span>Plaintiff: {(safeUser as any)?.plaintiffRating > 0 ? `${(safeUser as any)?.plaintiffRating}/5` : 'N/A'}</span>
                         </div>
                         <div className="flex items-center">
                           <Star className="h-3 w-3 text-green-500 mr-1" />
-                          <span>Community: 4.5/5</span>
+                          <span>Community: {(safeUser as any)?.communityMemberRating > 0 ? `${(safeUser as any)?.communityMemberRating}/5` : 'N/A'}</span>
                         </div>
                         <div className="flex items-center">
                           <Star className="h-3 w-3 text-purple-500 mr-1" />
-                          <span>Voter: 4.1/5</span>
+                          <span>Voter: {(safeUser as any)?.voterRating > 0 ? `${(safeUser as any)?.voterRating}/5` : 'N/A'}</span>
                         </div>
                         <div className="flex items-center">
                           <Star className="h-3 w-3 text-gray-500 mr-1" />
-                          <span>Defendant: N/A</span>
+                          <span>Defendant: {(safeUser as any)?.defendantRating > 0 ? `${(safeUser as any)?.defendantRating}/5` : 'N/A'}</span>
                         </div>
                       </div>
                     </div>
@@ -313,33 +313,52 @@ export default function Home() {
                           <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
                           <span className="text-xs font-medium text-gray-700">As Plaintiff</span>
                         </div>
-                        <span className="text-sm font-bold text-blue-600">4.2/5</span>
+                        <span className="text-sm font-bold text-blue-600">
+                          {(safeUser as any)?.plaintiffRating > 0 ? `${(safeUser as any)?.plaintiffRating}/5` : 'N/A'}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between p-2 bg-white rounded border border-green-100">
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-green-500 rounded-full"></div>
                           <span className="text-xs font-medium text-gray-700">As Community Member</span>
                         </div>
-                        <span className="text-sm font-bold text-green-600">4.5/5</span>
+                        <span className="text-sm font-bold text-green-600">
+                          {(safeUser as any)?.communityMemberRating > 0 ? `${(safeUser as any)?.communityMemberRating}/5` : 'N/A'}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between p-2 bg-white rounded border border-purple-100">
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
                           <span className="text-xs font-medium text-gray-700">As Voter</span>
                         </div>
-                        <span className="text-sm font-bold text-purple-600">4.1/5</span>
+                        <span className="text-sm font-bold text-purple-600">
+                          {(safeUser as any)?.voterRating > 0 ? `${(safeUser as any)?.voterRating}/5` : 'N/A'}
+                        </span>
                       </div>
                       <div className="flex items-center justify-between p-2 bg-white rounded border border-gray-100">
                         <div className="flex items-center space-x-2">
                           <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
                           <span className="text-xs font-medium text-gray-700">As Defendant</span>
                         </div>
-                        <span className="text-sm font-bold text-gray-500">N/A</span>
+                        <span className="text-sm font-bold text-gray-500">
+                          {(safeUser as any)?.defendantRating > 0 ? `${(safeUser as any)?.defendantRating}/5` : 'N/A'}
+                        </span>
                       </div>
                     </div>
                     <div className="mt-3 text-center">
                       <div className="text-xs text-blue-600">Overall Quality Score:</div>
-                      <div className="text-lg font-bold text-blue-900">4.3/5</div>
+                      <div className="text-lg font-bold text-blue-900">
+                        {(() => {
+                          const ratings = [
+                            (safeUser as any)?.plaintiffRating || 0,
+                            (safeUser as any)?.communityMemberRating || 0,
+                            (safeUser as any)?.voterRating || 0,
+                            (safeUser as any)?.defendantRating || 0
+                          ].filter(r => r > 0);
+                          const avg = ratings.length > 0 ? (ratings.reduce((a, b) => a + b, 0) / ratings.length).toFixed(1) : 'N/A';
+                          return ratings.length > 0 ? `${avg}/5` : 'N/A';
+                        })()}
+                      </div>
                     </div>
                   </div>
                 </div>

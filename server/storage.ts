@@ -35,6 +35,7 @@ export interface IStorage {
   // User operations (IMPORTANT: mandatory for Replit Auth)
   getUser(id: string): Promise<User | undefined>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserRating(userId: string, role: 'plaintiff' | 'community_member' | 'voter' | 'defendant', newRating: number): Promise<User>;
   
   // Defendant operations
   getDefendant(id: string): Promise<Defendant | undefined>;
@@ -119,6 +120,37 @@ export class DatabaseStorage implements IStorage {
       })
       .returning();
     return user;
+  }
+
+  async updateUserRating(userId: string, role: 'plaintiff' | 'community_member' | 'voter' | 'defendant', newRating: number): Promise<User> {
+    const updates: any = { updatedAt: new Date() };
+    
+    switch (role) {
+      case 'plaintiff':
+        updates.plaintiffRating = newRating.toString();
+        updates.plaintiffCaseCount = sql`plaintiff_case_count + 1`;
+        break;
+      case 'community_member':
+        updates.communityMemberRating = newRating.toString();
+        updates.communityMemberActionCount = sql`community_member_action_count + 1`;
+        break;
+      case 'voter':
+        updates.voterRating = newRating.toString();
+        updates.voterActionCount = sql`voter_action_count + 1`;
+        break;
+      case 'defendant':
+        updates.defendantRating = newRating.toString();
+        updates.defendantCaseCount = sql`defendant_case_count + 1`;
+        break;
+    }
+
+    const [updatedUser] = await db
+      .update(users)
+      .set(updates)
+      .where(eq(users.id, userId))
+      .returning();
+    
+    return updatedUser;
   }
 
   // Defendant operations

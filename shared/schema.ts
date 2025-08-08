@@ -37,6 +37,16 @@ export const users = pgTable("users", {
   // Badge system for voter quality moderation
   lowQualityBadgeCount: integer("low_quality_badge_count").default(0),
   permanentBadges: text("permanent_badges").array().$default(() => []), // JSON array of permanent badges
+  // 4-Role Rating System - Users can have different ratings for different roles across cases
+  plaintiffRating: decimal("plaintiff_rating", { precision: 3, scale: 1 }).default('0.0'), // Rating as case submitter
+  communityMemberRating: decimal("community_member_rating", { precision: 3, scale: 1 }).default('0.0'), // Rating for community participation
+  voterRating: decimal("voter_rating", { precision: 3, scale: 1 }).default('0.0'), // Rating for voting quality
+  defendantRating: decimal("defendant_rating", { precision: 3, scale: 1 }).default('0.0'), // Rating when being a defendant
+  // Role participation counts for rating calculations
+  plaintiffCaseCount: integer("plaintiff_case_count").default(0),
+  communityMemberActionCount: integer("community_member_action_count").default(0),
+  voterActionCount: integer("voter_action_count").default(0),
+  defendantCaseCount: integer("defendant_case_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
