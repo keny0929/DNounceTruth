@@ -20,6 +20,7 @@ export default function SubmitCase() {
   const [formData, setFormData] = useState({
     defendantName: "",
     defendantEmail: "",
+    defendantPhoneNumber: "",
     organization: "",
     relationshipType: "",
     title: "",
@@ -57,6 +58,7 @@ export default function SubmitCase() {
       setFormData({
         defendantName: "",
         defendantEmail: "",
+        defendantPhoneNumber: "",
         organization: "",
         relationshipType: "",
         title: "",
@@ -88,10 +90,10 @@ export default function SubmitCase() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.defendantName || !formData.defendantEmail || !formData.relationshipType || !formData.summary) {
+    if (!formData.defendantName || (!formData.defendantEmail && !formData.defendantPhoneNumber) || !formData.relationshipType || !formData.summary) {
       toast({
         title: "Missing Required Fields",
-        description: "Please fill in all required fields before submitting.",
+        description: "Please fill in all required fields and provide either email or phone number for defendant notification.",
         variant: "destructive",
       });
       return;
@@ -214,15 +216,25 @@ export default function SubmitCase() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">Contact Email *</label>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Contact Email</label>
                     <Input
                       type="email"
-                      required
                       value={formData.defendantEmail}
                       onChange={(e) => handleInputChange('defendantEmail', e.target.value)}
                       data-testid="input-defendant-email"
                     />
-                    <p className="text-xs text-gray-500 mt-1">Required for defendant notification</p>
+                    <p className="text-xs text-gray-500 mt-1">For email notification to defendant</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                    <Input
+                      type="tel"
+                      value={formData.defendantPhoneNumber}
+                      onChange={(e) => handleInputChange('defendantPhoneNumber', e.target.value)}
+                      placeholder="(555) 123-4567"
+                      data-testid="input-defendant-phone"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">For SMS notification to defendant</p>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">Organization/Company</label>
@@ -232,7 +244,7 @@ export default function SubmitCase() {
                       data-testid="input-defendant-organization"
                     />
                   </div>
-                  <div>
+                  <div className="md:col-span-2">
                     <label className="block text-sm font-medium text-gray-700 mb-2">Relationship Type *</label>
                     <Select 
                       required 
@@ -252,6 +264,15 @@ export default function SubmitCase() {
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+                
+                {/* Notification Method Notice */}
+                <div className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                  <p className="text-sm text-blue-800">
+                    <strong>Defendant Notification:</strong> Provide either email or phone number. 
+                    If you provide a phone number, the defendant will be notified via SMS. 
+                    If you provide an email, they will be notified via email.
+                  </p>
                 </div>
               </div>
 

@@ -41,7 +41,8 @@ export const users = pgTable("users", {
 export const defendants = pgTable("defendants", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: varchar("name").notNull(),
-  email: varchar("email").notNull(),
+  email: varchar("email"),
+  phoneNumber: varchar("phone_number"),
   organization: varchar("organization"),
   location: varchar("location"),
   dnounceScore: decimal("dnounce_score", { precision: 3, scale: 1 }).default('0.0'),

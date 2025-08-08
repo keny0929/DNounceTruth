@@ -128,10 +128,10 @@ export default function SearchPage() {
               <Button 
                 onClick={handleSearch}
                 disabled={isLoading}
-                data-testid="button-search-cases"
+                data-testid="button-search-defendants"
               >
                 <Search className="mr-2 h-4 w-4" />
-                {isLoading ? "Searching..." : "Search Cases"}
+                {isLoading ? "Searching..." : "Search Defendants"}
               </Button>
             </div>
           </CardContent>
