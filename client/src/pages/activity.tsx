@@ -384,53 +384,73 @@ export default function ActivityPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             {/* Cases Submitted - Click to Plaintiff Profile */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
-              onClick={handleCasesSubmittedClick}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-red-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Cases Submitted clicked!');
+                handleCasesSubmittedClick();
+              }}
               data-testid="card-cases-submitted"
             >
               <CardContent className="p-6 text-center">
                 <FileText className="h-8 w-8 text-primary mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{userCases.length}</div>
-                <div className="text-sm text-gray-600">Cases Submitted</div>
+                <div className="text-2xl font-bold text-gray-900">{(userCases as any)?.length || 0}</div>
+                <div className="text-sm text-gray-600 font-bold">🏛️ CLICK ME - Cases Submitted</div>
               </CardContent>
             </Card>
 
             {/* Cases Received - Click to Defendant Profile */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
-              onClick={handleCasesReceivedClick}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-orange-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Cases Received clicked!');
+                handleCasesReceivedClick();
+              }}
               data-testid="card-cases-received"
             >
               <CardContent className="p-6 text-center">
                 <AlertTriangle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
-                <div className="text-2xl font-bold text-gray-900">{casesReceived.length}</div>
-                <div className="text-sm text-gray-600">Cases Received</div>
+                <div className="text-2xl font-bold text-gray-900">{(casesReceived as any)?.length || 0}</div>
+                <div className="text-sm text-gray-600 font-bold">🛡️ Cases Received</div>
               </CardContent>
             </Card>
 
             {/* Upvotes Received - Click to open Role Selection Dialog */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
-              onClick={handleUpvotesClick}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-green-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Upvotes clicked!');
+                handleUpvotesClick();
+              }}
               data-testid="card-upvotes-received"
             >
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
                 <div className="text-2xl font-bold text-gray-900">47</div>
-                <div className="text-sm text-gray-600">Upvotes Received</div>
+                <div className="text-sm text-gray-600 font-bold">👍 Upvotes Received</div>
               </CardContent>
             </Card>
 
             {/* Downvotes Received - Click to open Role Selection Dialog */}
             <Card 
-              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
-              onClick={handleDownvotesClick}
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 border-4 border-red-500" 
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                console.log('Downvotes clicked!');
+                handleDownvotesClick();
+              }}
               data-testid="card-downvotes-received"
             >
               <CardContent className="p-6 text-center">
                 <ThumbsUp className="h-8 w-8 text-red-600 mx-auto mb-2 rotate-180" />
                 <div className="text-2xl font-bold text-gray-900">3</div>
-                <div className="text-sm text-gray-600">Downvotes Received</div>
+                <div className="text-sm text-gray-600 font-bold">👎 Downvotes Received</div>
               </CardContent>
             </Card>
           </div>
