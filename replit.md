@@ -61,7 +61,7 @@ Preferred communication style: Simple, everyday language.
   - 5-Downvote Badge of Shame: Automatic 1-year "Low-Quality Voter" badge for poor explanations
   - 33% Voter Trigger + Public Execution: Permanent badge system requiring community consensus
 - **Voting Explanations**: Effectively required due to badge system consequences - poor explanations lead to permanent reputation damage
-- **Multi-Role Rating System**: Users receive separate ratings for four distinct roles (Plaintiff, Community Member, Voter, Defendant) since they can fulfill multiple roles simultaneously
+- **Multi-Role Rating System**: Users receive separate ratings for four distinct roles (Plaintiff, Community Member, Voter, Defendant) based on their performance across different cases. Each user has one primary role per case, though community members can become voters when deletion voting is triggered
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS after verification period
