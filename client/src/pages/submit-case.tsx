@@ -213,6 +213,7 @@ export default function SubmitCase() {
                       value={formData.defendantName}
                       onChange={(e) => handleInputChange('defendantName', e.target.value)}
                       data-testid="input-defendant-name"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                   </div>
                   <div>
@@ -222,6 +223,7 @@ export default function SubmitCase() {
                       value={formData.defendantEmail}
                       onChange={(e) => handleInputChange('defendantEmail', e.target.value)}
                       data-testid="input-defendant-email"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                     <p className="text-xs text-gray-500 mt-1">For email notification to defendant</p>
                   </div>
@@ -233,6 +235,7 @@ export default function SubmitCase() {
                       onChange={(e) => handleInputChange('defendantPhoneNumber', e.target.value)}
                       placeholder="(555) 123-4567"
                       data-testid="input-defendant-phone"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                     <p className="text-xs text-gray-500 mt-1">For SMS notification to defendant</p>
                   </div>
@@ -242,6 +245,7 @@ export default function SubmitCase() {
                       value={formData.organization}
                       onChange={(e) => handleInputChange('organization', e.target.value)}
                       data-testid="input-defendant-organization"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                   </div>
                   <div className="md:col-span-2">
@@ -251,7 +255,7 @@ export default function SubmitCase() {
                       value={formData.relationshipType} 
                       onValueChange={(value) => handleInputChange('relationshipType', value)}
                     >
-                      <SelectTrigger data-testid="select-case-relationship-type">
+                      <SelectTrigger data-testid="select-case-relationship-type" className="border-2 border-gray-300 focus:border-primary">
                         <SelectValue placeholder="Select relationship type" />
                       </SelectTrigger>
                       <SelectContent>
@@ -287,6 +291,7 @@ export default function SubmitCase() {
                       onChange={(e) => handleInputChange('title', e.target.value)}
                       placeholder="Brief description of the case..."
                       data-testid="input-case-title"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                     <p className="text-xs text-gray-500 mt-1">Optional - will auto-generate if left blank</p>
                   </div>
@@ -299,6 +304,7 @@ export default function SubmitCase() {
                       onChange={(e) => handleInputChange('summary', e.target.value)}
                       placeholder="Provide a clear summary of the misconduct..."
                       data-testid="textarea-case-summary"
+                      className="border-2 border-gray-300 focus:border-primary"
                     />
                   </div>
                 </div>

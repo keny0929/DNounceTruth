@@ -200,6 +200,7 @@ export default function Landing() {
                   value={searchName}
                   onChange={(e) => setSearchName(e.target.value)}
                   data-testid="input-search-name"
+                  className="border-2 border-gray-300 focus:border-primary"
                 />
               </div>
 
@@ -207,7 +208,7 @@ export default function Landing() {
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">Relationship Type</label>
                 <Select value={relationshipType} onValueChange={setRelationshipType}>
-                  <SelectTrigger data-testid="select-relationship-type">
+                  <SelectTrigger data-testid="select-relationship-type" className="border-2 border-gray-300 focus:border-primary">
                     <SelectValue placeholder="All Types" />
                   </SelectTrigger>
                   <SelectContent>
