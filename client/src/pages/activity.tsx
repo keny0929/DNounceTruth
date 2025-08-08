@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown } from "lucide-react";
+import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown, Clock, Users, CheckCircle, XCircle, Shield } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function ActivityPage() {
@@ -122,9 +122,9 @@ export default function ActivityPage() {
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" className="flex items-center space-x-2 hover:bg-gray-100" data-testid="button-user-menu">
-                    {user?.profileImageUrl ? (
+                    {(user as any)?.profileImageUrl ? (
                       <img
-                        src={user.profileImageUrl}
+                        src={(user as any)?.profileImageUrl}
                         alt="Profile"
                         className="w-8 h-8 rounded-full object-cover"
                       />
@@ -134,7 +134,9 @@ export default function ActivityPage() {
                       </div>
                     )}
                     <span className="text-sm text-gray-700" data-testid="text-user-name">
-                      {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                      {(user as any)?.displayName || 
+                       ((user as any)?.firstName ? `${(user as any).firstName} ${(user as any).lastName || ''}`.trim() : (user as any)?.email || 'User')
+                      }
                     </span>
                     <ChevronDown className="h-4 w-4 text-gray-500" />
                   </Button>
@@ -177,10 +179,22 @@ export default function ActivityPage() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Your Activity</h1>
-          <p className="text-xl text-gray-600">Track your cases, votes, and community interactions</p>
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Your Activity</h1>
+            <p className="text-xl text-gray-600">Track your cases, votes, and community interactions</p>
+          </div>
+          <Link href="/">
+            <Button 
+              variant="outline" 
+              className="hidden md:flex"
+              data-testid="button-back-home-desktop"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Home
+            </Button>
+          </Link>
         </div>
 
         {/* User Profile & Ratings Section */}
@@ -189,9 +203,9 @@ export default function ActivityPage() {
           <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
             <CardContent className="p-6">
               <div className="flex items-center space-x-4 mb-4">
-                {user?.profileImageUrl ? (
+                {(user as any)?.profileImageUrl ? (
                   <img
-                    src={user.profileImageUrl}
+                    src={(user as any)?.profileImageUrl}
                     alt="Profile"
                     className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-lg"
                   />
@@ -202,7 +216,9 @@ export default function ActivityPage() {
                 )}
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900">
-                    {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                    {(user as any)?.displayName || 
+                     ((user as any)?.firstName ? `${(user as any).firstName} ${(user as any).lastName || ''}`.trim() : (user as any)?.email || 'User')
+                    }
                   </h3>
                   <p className="text-sm text-gray-600">Community Member</p>
                   <div className="flex items-center mt-1">
@@ -215,11 +231,11 @@ export default function ActivityPage() {
               {/* Quick Stats */}
               <div className="grid grid-cols-2 gap-4 text-center">
                 <div>
-                  <div className="text-2xl font-bold text-primary">{userCases.length}</div>
+                  <div className="text-2xl font-bold text-primary">{(userCases as any[])?.length || 0}</div>
                   <div className="text-xs text-gray-600">Cases</div>
                 </div>
                 <div>
-                  <div className="text-2xl font-bold text-accent">{userVotes.length}</div>
+                  <div className="text-2xl font-bold text-accent">{(userVotes as any[])?.length || 0}</div>
                   <div className="text-xs text-gray-600">Votes</div>
                 </div>
               </div>
