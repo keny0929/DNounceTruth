@@ -33,7 +33,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User profile update route
   app.put('/api/user/profile', isAuthenticated, async (req: any, res) => {
     try {
+      console.log("Profile update request body:", req.body);
       const userId = req.user.claims.sub;
+      console.log("User ID:", userId);
+      
       const { firstName, lastName, bio, location, preferredContactMethod } = req.body;
       
       // Generate random display name automatically
@@ -44,22 +47,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const randomNum = Math.floor(Math.random() * 999) + 1;
       const displayName = `${randomAdjective}${randomNoun}${randomNum}`;
       
+      console.log("Generated display name:", displayName);
+      
       // Set contact preferences: text+email for plaintiff/defendant, platform for voter/general
       const contactMethod = preferredContactMethod || 'both';
       
-      const updatedUser = await storage.updateUserProfile(userId, {
+      const profileData = {
         firstName,
         lastName,
         displayName,
         bio,
         location,
         preferredContactMethod: contactMethod
-      });
+      };
       
+      console.log("Profile data to update:", profileData);
+      
+      const updatedUser = await storage.updateUserProfile(userId, profileData);
+      
+      console.log("Profile updated successfully:", updatedUser);
       res.json(updatedUser);
     } catch (error) {
       console.error("Error updating user profile:", error);
-      res.status(500).json({ message: "Failed to update profile" });
+      console.error("Error details:", error.message, error.stack);
+      res.status(500).json({ message: "Failed to update profile", error: error.message });
     }
   });
 
