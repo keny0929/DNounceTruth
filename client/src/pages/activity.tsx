@@ -24,10 +24,12 @@ export default function ActivityPage() {
 
   // Navigation handlers for role-based routing
   const handleCasesSubmittedClick = () => {
+    console.log('Navigating to plaintiff profile');
     setLocation('/profile-plaintiff');
   };
 
   const handleCasesReceivedClick = () => {
+    console.log('Navigating to defendant profile');
     setLocation('/profile-defendant'); 
   };
 

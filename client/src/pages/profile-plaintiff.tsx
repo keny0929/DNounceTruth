@@ -29,7 +29,7 @@ export default function ProfilePlaintiffPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Your Plaintiff Profile</h1>
+            <h1 className="text-3xl md:text-4xl font-bold text-red-600 mb-4">🏛️ PLAINTIFF PROFILE - Cases You Submitted</h1>
             <p className="text-xl text-gray-600">Cases you've submitted and your performance as a plaintiff</p>
           </div>
         </div>
