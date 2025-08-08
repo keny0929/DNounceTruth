@@ -34,6 +34,9 @@ export const users = pgTable("users", {
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
   profileImageUrl: varchar("profile_image_url"),
+  // Badge system for voter quality moderation
+  lowQualityBadgeCount: integer("low_quality_badge_count").default(0),
+  permanentBadges: text("permanent_badges").array().$default(() => []), // JSON array of permanent badges
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -140,6 +143,22 @@ export const commentVotes = pgTable("comment_votes", {
   userId: varchar("user_id").notNull().references(() => users.id),
   voteType: varchar("vote_type").notNull(), // 'up', 'down'
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Badge reports for voter quality moderation
+export const badgeReports = pgTable("badge_reports", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  targetUserId: varchar("target_user_id").notNull().references(() => users.id),
+  reporterId: varchar("reporter_user_id").notNull().references(() => users.id),
+  reportType: varchar("report_type").notNull(), // '5_downvote', '33_percent_trigger'
+  targetCommentId: varchar("target_comment_id").references(() => comments.id),
+  voterCount: integer("voter_count"), // For 33% trigger calculations
+  publicVotesFor: integer("public_votes_for").default(0),
+  publicVotesAgainst: integer("public_votes_against").default(0),
+  status: varchar("status").notNull().default('pending'), // 'pending', 'approved', 'rejected', 'auto_applied'
+  badgeApplied: boolean("badge_applied").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const locations = pgTable("locations", {
@@ -285,7 +304,6 @@ export const insertVoteRequestSchema = createInsertSchema(voteRequests).omit({
 export const insertVoteSchema = createInsertSchema(votes).omit({
   id: true,
   createdAt: true,
-  isPublic: true,
 });
 
 export const insertCommentVoteSchema = createInsertSchema(commentVotes).omit({
@@ -295,6 +313,16 @@ export const insertCommentVoteSchema = createInsertSchema(commentVotes).omit({
 
 export const insertLocationSchema = createInsertSchema(locations).omit({
   id: true,
+});
+
+export const insertBadgeReportSchema = createInsertSchema(badgeReports).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  publicVotesFor: true,
+  publicVotesAgainst: true,
+  status: true,
+  badgeApplied: true,
 });
 
 // Types
@@ -316,3 +344,5 @@ export type CommentVote = typeof commentVotes.$inferSelect;
 export type InsertCommentVote = z.infer<typeof insertCommentVoteSchema>;
 export type Location = typeof locations.$inferSelect;
 export type InsertLocation = z.infer<typeof insertLocationSchema>;
+export type BadgeReport = typeof badgeReports.$inferSelect;
+export type InsertBadgeReport = z.infer<typeof insertBadgeReportSchema>;

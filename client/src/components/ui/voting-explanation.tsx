@@ -111,20 +111,20 @@ export function VotingExplanation() {
             <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800">
               <div className="flex items-center space-x-2 mb-3">
                 <Eye className="h-5 w-5 text-blue-500" />
-                <h4 className="font-medium text-blue-700 dark:text-blue-300">Your Vote is Public</h4>
+                <h4 className="font-medium text-blue-700 dark:text-blue-300">Voting Transparency</h4>
               </div>
               <p className="text-sm text-blue-600 dark:text-blue-400">
-                Everyone can see how you voted and your reasoning. Your reputation depends on making thoughtful decisions.
+                People can see how you voted, but you can choose to remain anonymous. Your vote decision is always visible to maintain accountability.
               </p>
             </div>
 
             <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800">
               <div className="flex items-center space-x-2 mb-3">
                 <Shield className="h-5 w-5 text-purple-500" />
-                <h4 className="font-medium text-purple-700 dark:text-purple-300">Explain Your Decision</h4>
+                <h4 className="font-medium text-purple-700 dark:text-purple-300">Explain Your Decision (Optional)</h4>
               </div>
               <p className="text-sm text-purple-600 dark:text-purple-400">
-                You must provide detailed reasoning for your vote. Help others understand your perspective.
+                Writing detailed reasoning is highly recommended but not required. Quality explanations help build community trust and avoid downvotes.
               </p>
             </div>
           </div>

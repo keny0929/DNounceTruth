@@ -577,7 +577,7 @@ export class DatabaseStorage implements IStorage {
         userId: votes.userId,
         voteType: votes.voteType,
         reasoning: votes.reasoning,
-        isPublic: votes.isPublic,
+        isAnonymous: votes.isAnonymous,
         createdAt: votes.createdAt,
         user: {
           id: users.id,
@@ -593,7 +593,7 @@ export class DatabaseStorage implements IStorage {
       .innerJoin(users, eq(votes.userId, users.id))
       .where(and(
         eq(votes.voteRequestId, voteRequestId),
-        eq(votes.isPublic, true)
+        eq(votes.isAnonymous, false)
       ))
       .orderBy(desc(votes.createdAt));
   }
@@ -640,6 +640,91 @@ export class DatabaseStorage implements IStorage {
         eq(locations.city, city),
         eq(locations.state, state)
       ));
+  }
+
+  // Badge moderation system methods
+  async incrementUserLowQualityBadge(userId: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        lowQualityBadgeCount: sql`${users.lowQualityBadgeCount} + 1`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async addPermanentBadge(userId: string, badge: string): Promise<void> {
+    await db
+      .update(users)
+      .set({ 
+        permanentBadges: sql`array_append(${users.permanentBadges}, ${badge})`,
+        updatedAt: new Date()
+      })
+      .where(eq(users.id, userId));
+  }
+
+  async createBadgeReport(data: InsertBadgeReport): Promise<BadgeReport> {
+    const [report] = await db
+      .insert(badgeReports)
+      .values({
+        id: nanoid(),
+        ...data,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .returning();
+    return report;
+  }
+
+  async getBadgeReport(reportId: string): Promise<BadgeReport | undefined> {
+    const [report] = await db.select().from(badgeReports).where(eq(badgeReports.id, reportId));
+    return report;
+  }
+
+  async getBadgeReportsByTarget(targetUserId: string, reportType?: string): Promise<BadgeReport[]> {
+    const conditions = [eq(badgeReports.targetUserId, targetUserId)];
+    if (reportType) {
+      conditions.push(eq(badgeReports.reportType, reportType));
+    }
+    return db.select().from(badgeReports).where(and(...conditions));
+  }
+
+  async getActiveVotersByCase(caseId: string): Promise<Vote[]> {
+    return db
+      .select()
+      .from(votes)
+      .leftJoin(voteRequests, eq(votes.voteRequestId, voteRequests.id))
+      .where(eq(voteRequests.caseId, caseId));
+  }
+
+  async incrementBadgeReportVotes(reportId: string, voteType: 'for' | 'against'): Promise<void> {
+    if (voteType === 'for') {
+      await db
+        .update(badgeReports)
+        .set({ publicVotesFor: sql`${badgeReports.publicVotesFor} + 1` })
+        .where(eq(badgeReports.id, reportId));
+    } else {
+      await db
+        .update(badgeReports)
+        .set({ publicVotesAgainst: sql`${badgeReports.publicVotesAgainst} + 1` })
+        .where(eq(badgeReports.id, reportId));
+    }
+  }
+
+  async updateBadgeReport(reportId: string, status: string, badgeApplied: boolean): Promise<void> {
+    await db
+      .update(badgeReports)
+      .set({ 
+        status,
+        badgeApplied,
+        updatedAt: new Date()
+      })
+      .where(eq(badgeReports.id, reportId));
+  }
+
+  async getComment(commentId: string): Promise<Comment | undefined> {
+    const [comment] = await db.select().from(comments).where(eq(comments.id, commentId));
+    return comment;
   }
 }
 

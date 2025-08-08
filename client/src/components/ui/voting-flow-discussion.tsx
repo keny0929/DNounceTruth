@@ -28,6 +28,7 @@ import {
   Shield
 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { VoterBadges } from "./voter-badges";
 
 interface Comment {
   id: string;
@@ -49,6 +50,8 @@ interface Comment {
     lastName?: string;
     profileImageUrl?: string;
     email?: string;
+    lowQualityBadgeCount?: number;
+    permanentBadges?: string[];
   };
 }
 
@@ -235,6 +238,9 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                     </>
                   )}
                 </Badge>
+              )}
+              {comment.user && !comment.isAnonymous && (
+                <VoterBadges user={comment.user} size="sm" />
               )}
               <span className="text-xs text-gray-500 dark:text-gray-400">
                 {formatDistanceToNow(new Date(comment.createdAt), { addSuffix: true })}
