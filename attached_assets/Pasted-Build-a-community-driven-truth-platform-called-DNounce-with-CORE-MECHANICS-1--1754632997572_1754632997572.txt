@@ -1,0 +1,84 @@
+Build a **community-driven truth platform** called "DNounce" with:
+
+---
+
+### **CORE MECHANICS**  
+1. **Submission ("Dnouncing")**:  
+   - Accuser **must provide defendant contact info** (email/phone)  
+   - System **immediately notifies defendant** via certified email/SMS  
+   - Public countdown starts (72hr rebuttal period)  
+
+2. **Community Moderation**:  
+   - Reddit-style **threaded discussions** under each case  
+   - Upvote/downvote **evidence credibility** (not opinions)  
+   - "Verified Investigator" badges for trusted users  
+
+3. **AI Verification**:  
+   - Auto-scans submissions for:  
+     - Deepfakes (RealityScan API)  
+     - Document tampering (AmberDecrypt)  
+     - Metadata anomalies  
+
+---
+
+### **REQUIRED FEATURES**  
+
+#### **1. Case Pages (Like RMP + Reddit Fusion)**  
+- **Header**:  
+  - Defendant name/photo  
+  - "DNounce Score" (1-10, AI + crowd-weighted)  
+  - Countdown timer ("Rebuttal deadline: 48hr left")  
+
+- **Body**:  
+  - **Evidence Gallery** (authenticated by AI)  
+  - **Live Discussion Thread** (nested comments)  
+  - Sorting options: "Top Votes" / "Newest" / "Expert Comments"  
+
+- **Sidebar**:  
+  - "Submit Counter-Evidence" button (for defendant)  
+  - "Trust Indicators" (e.g., "Document A: 98% Verified")  
+
+#### **2. Community Tools**  
+- **User Tiers**:  
+  - `Verified` (ID-verified experts)  
+  - `Community` (karma-based privileges)  
+  - `Defendant` (special rebuttal access)  
+- **Moderation**:  
+  - Auto-collapse low-karma comments  
+  - "Request Expert Review" button on dubious claims  
+
+#### **3. Notification System**  
+- **Defendants Receive**:  
+  - Immediate SMS/email: "You've been Dnounced - Case #[ID]"  
+  - Secure portal link to:  
+    - View allegations  
+    - Upload rebuttal evidence  
+    - Request extensions  
+
+#### **4. Submission Flow**  
+1. Accuser fills:  
+   - Defendant contact info **(required)**  
+   - Evidence uploads  
+   - Initial summary  
+2. **AI pre-scan** runs (flags fakes before posting)  
+3. Case goes live + notifications fire  
+
+---
+
+### **TECH SPECIFICS**  
+- **Frontend**: Svelte + Tailwind (Replit template)  
+- **Backend**: Firebase (anonymous auth) + Node.js  
+- **APIs**:  
+  - Twilio (SMS notifications)  
+  - RealityScan (deepfake detection)  
+  - DocuSign (certified emails)  
+
+---
+
+### **MOBILE REQUIREMENTS**  
+- **Priority**:  
+  - Submission flow works on Tor Mobile  
+  - Notifications open rebuttal portal directly  
+- **UI**:  
+  - Swipeable evidence gallery  
+  - Floating "New Comment" button  

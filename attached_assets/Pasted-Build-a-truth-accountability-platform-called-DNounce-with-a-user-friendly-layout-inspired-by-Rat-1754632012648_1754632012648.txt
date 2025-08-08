@@ -1,0 +1,69 @@
+Build a truth-accountability platform called "DNounce" with a **user-friendly layout inspired by RateMyProfessors.com**, but redesigned for high-stakes investigations. Key specifications:
+
+---
+
+### **CORE PURPOSE**  
+DNounce is a **verified public accountability platform** that:  
+1. Allows whistleblowers to submit evidence **anonymously** (PGP/Tor support)  
+2. Uses **AI forensics** (Google Cloud Vision, document timestamping) to verify submissions  
+3. **Legally notifies defendants** 72hrs before publication  
+4. Publishes cases with:  
+   - Transparency scores (1-5 scale, like RMP's ratings but evidence-based)  
+   - Redacted source protection  
+   - Rebuttal portal for defendants  
+
+---
+
+### **RMP-INSPIRED UX (WITH CRITICAL UPGRADES)**  
+1. **Header**:  
+   - "DNounce" logo + tagline ("Evidence-Based Accountability")  
+   - **Anonymous Submission** button (triggers encrypted upload)  
+
+2. **3-Column Layout (Like RMP but More Secure)**:  
+   - **Left Sidebar**:  
+     - Navigation (Cases, Methodology, Legal Protections)  
+     - "Verification Process" explainer (AI forensics flowchart)  
+   - **Center Stage (RMP-Style Cards)**:  
+     - "Active Cases" cards showing:  
+       - Defendant name/position *(like RMP's professor names)*  
+       - **DNounce Verification Score** *(1-5 scale, replaces RMP's stars)*  
+       - AI-authenticated evidence previews *(e.g., "Document: Verified 98% Real")*  
+       - Countdown timer for defendant response  
+     - "View Full Dossier" button *(replaces RMP's "Rate This Professor")*  
+   - **Right Sidebar**:  
+     - "Top Investigators" leaderboard *(like RMP's "Top Professors")*  
+     - Defendant rebuttal portal *(upgraded RMP response system)*  
+
+3. **Footer**:  
+   - Legal disclaimers  
+   - Secure tip instructions (Signal/PGP)  
+
+---
+
+### **KEY IMPROVEMENTS OVER RMP**  
+1. **AI Moderation Dashboard**:  
+   - Deepfake detection  
+   - Metadata analysis  
+   - Automated redaction  
+
+2. **Defendant Notification System**:  
+   - Certified emails/SMS  
+   - 72hr response countdown on case pages  
+
+3. **Anonymity Protections**:  
+   - No IP logging  
+   - Client-side encryption  
+   - Tor mirror  
+
+---
+
+### **TECH REQUIREMENTS**  
+- Frontend: HTML5/CSS Grid, vanilla JS  
+- Backend: Node.js (Replit Secrets for APIs)  
+- AI: Google Cloud Vision + custom timestamping  
+
+---
+
+### **MOBILE-FIRST DESIGN**  
+- Priority: **Encrypted submission flow** works on mobile  
+- Collapsible RMP-style columns → single view on small screens
