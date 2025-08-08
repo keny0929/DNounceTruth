@@ -17,7 +17,8 @@ import {
   ArrowLeft,
   AlertTriangle,
   CheckCircle,
-  XCircle 
+  XCircle,
+  Vote
 } from "lucide-react";
 import { formatDistanceToNow, format } from "date-fns";
 
@@ -294,19 +295,20 @@ export default function CaseDetail() {
           </div>
         </div>
 
-        {/* Voting Explanation */}
-        <VotingExplanation />
-
-        {/* Discussion Section */}
+        {/* Community Voting Section */}
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
-              <User className="h-5 w-5" />
-              <span>Community Discussion</span>
-              <Badge variant="outline">{caseData.commentCount} comments</Badge>
+              <Vote className="h-5 w-5" />
+              <span>Community Voting</span>
+              <Badge variant="outline">{caseData.commentCount} votes & comments</Badge>
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-6">
+            {/* Voting Explanation */}
+            <VotingExplanation />
+            
+            {/* Voting and Discussion Interface */}
             <VotingFlowDiscussion 
               caseId={caseId} 
               isSubmitter={isSubmitter}
