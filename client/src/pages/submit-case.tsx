@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FileUpload } from "@/components/ui/file-upload";
-import { Clock, Upload, ArrowLeft } from "lucide-react";
+import { Clock, Upload, ArrowLeft, ChevronDown } from "lucide-react";
 import { Link } from "wouter";
 
 export default function SubmitCase() {
@@ -200,6 +200,14 @@ export default function SubmitCase() {
                 </div>
               </AlertDescription>
             </Alert>
+
+            {/* Scroll Down Indicator */}
+            <div className="flex justify-center mb-6">
+              <div className="flex flex-col items-center text-gray-500">
+                <p className="text-sm mb-2">Fill out defendant information below</p>
+                <ChevronDown className="h-6 w-6 animate-bounce" />
+              </div>
+            </div>
 
             <form onSubmit={handleSubmit}>
               {/* Defendant Information */}
