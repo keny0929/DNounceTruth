@@ -76,6 +76,8 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
   const [newVoterComment, setNewVoterComment] = useState("");
   const [voterDecision, setVoterDecision] = useState<'keep' | 'drop'>('keep');
   const [activeTab, setActiveTab] = useState<"pinned" | "voting" | "general">("pinned");
+  const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   // Fetch different comment threads
   const { data: pinnedComments = [], isLoading: loadingPinned } = useQuery<Comment[]>({
@@ -117,6 +119,8 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
       queryClient.invalidateQueries({ queryKey: [`/api/cases/${caseId}/comments`] });
       setNewComment("");
       setNewVoterComment("");
+      setReplyText("");
+      setReplyingTo(null);
       toast({
         title: "Comment posted",
         description: "Your comment has been added to the discussion.",
@@ -167,6 +171,15 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
     createCommentMutation.mutate({ 
       content: newComment, 
       threadType: 'general' 
+    });
+  };
+
+  const handleSubmitReply = (parentId: string, threadType: string) => {
+    if (!replyText.trim()) return;
+    createCommentMutation.mutate({ 
+      content: replyText, 
+      threadType,
+      parentId 
     });
   };
 
@@ -231,12 +244,52 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                 <ThumbsDown className="h-4 w-4 mr-1" />
                 {comment.downvotes}
               </Button>
-              <Button variant="ghost" size="sm" className="text-gray-500 dark:text-gray-400">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="text-gray-500 dark:text-gray-400"
+                onClick={() => setReplyingTo(replyingTo === comment.id ? null : comment.id)}
+                data-testid={`button-reply-${comment.id}`}
+              >
                 <MessageSquare className="h-4 w-4 mr-1" />
                 Reply
               </Button>
             </div>
           </div>
+          
+          {/* Reply form */}
+          {replyingTo === comment.id && isAuthenticated && (
+            <div className="mt-3 space-y-2 bg-gray-50 dark:bg-gray-900 p-3 rounded">
+              <Textarea
+                placeholder={`Reply to ${userName}...`}
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                className="min-h-[80px]"
+                data-testid={`textarea-reply-${comment.id}`}
+              />
+              <div className="flex space-x-2">
+                <Button 
+                  size="sm" 
+                  onClick={() => handleSubmitReply(comment.id, comment.threadType)}
+                  disabled={createCommentMutation.isPending || !replyText.trim()}
+                  data-testid={`button-submit-reply-${comment.id}`}
+                >
+                  {createCommentMutation.isPending ? "Posting..." : "Post Reply"}
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => {
+                    setReplyingTo(null);
+                    setReplyText("");
+                  }}
+                  data-testid={`button-cancel-reply-${comment.id}`}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -370,7 +423,22 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                       {isVotingActive && <p className="text-sm">Be the first to vote and explain your decision!</p>}
                     </div>
                   ) : (
-                    voterComments.map(comment => renderComment(comment))
+                    <div className="space-y-4">
+                      {/* Render top-level voter reasoning posts */}
+                      {voterComments
+                        .filter(c => !c.parentCommentId && c.authorType === 'voter')
+                        .map(voterComment => (
+                          <div key={voterComment.id} className="space-y-3">
+                            {renderComment(voterComment)}
+                            {/* Render replies to this voter's reasoning */}
+                            <div className="ml-6 space-y-2">
+                              {voterComments
+                                .filter(c => c.parentCommentId === voterComment.id)
+                                .map(reply => renderComment(reply, true))}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
                   )}
                 </div>
               )}
@@ -415,7 +483,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                     {createCommentMutation.isPending ? "Posting Vote..." : "Post Vote & Reasoning"}
                   </Button>
                   <p className="text-xs text-gray-600 dark:text-gray-400">
-                    Your vote and reasoning will be public. Community members can reply to discuss your decision.
+                    Your vote and reasoning will be public as a top-level post. Community members can reply to discuss your decision.
                   </p>
                 </div>
               )}
@@ -459,7 +527,28 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                       <p>No public comments yet</p>
                     </div>
                   ) : (
-                    generalComments.map(comment => renderComment(comment))
+                    <div className="space-y-4">
+                      {/* Sort by popularity (upvotes + replies) and render threaded comments */}
+                      {generalComments
+                        .filter(c => !c.parentCommentId)
+                        .sort((a, b) => {
+                          const aEngagement = a.upvotes + generalComments.filter(r => r.parentCommentId === a.id).length;
+                          const bEngagement = b.upvotes + generalComments.filter(r => r.parentCommentId === b.id).length;
+                          return bEngagement - aEngagement;
+                        })
+                        .map(topComment => (
+                          <div key={topComment.id} className="space-y-3">
+                            {renderComment(topComment)}
+                            {/* Render replies sorted by popularity */}
+                            <div className="ml-6 space-y-2">
+                              {generalComments
+                                .filter(c => c.parentCommentId === topComment.id)
+                                .sort((a, b) => b.upvotes - a.upvotes)
+                                .map(reply => renderComment(reply, true))}
+                            </div>
+                          </div>
+                        ))}
+                    </div>
                   )}
                 </div>
               )}
