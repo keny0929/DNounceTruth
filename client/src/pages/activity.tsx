@@ -47,7 +47,9 @@ export default function ActivityPage() {
 
   const handleRoleSelection = (role: 'voter' | 'community') => {
     console.log(`Selected ${role} for ${roleSelectionDialog.type}`);
+    console.log('Previous selectedUserType:', selectedUserType);
     setSelectedUserType(role);
+    console.log('New selectedUserType should be:', role);
     setRoleSelectionDialog({open: false, type: null});
   };
 
@@ -303,6 +305,7 @@ export default function ActivityPage() {
 
             <h1 className={`text-3xl md:text-4xl font-bold mb-4 ${getUserTypeInfo().color}`}>{getUserTypeInfo().title}</h1>
             <p className="text-xl text-gray-600">{getUserTypeInfo().description}</p>
+            <p className="text-sm text-gray-400 mt-2">DEBUG: Current user type = {selectedUserType}</p>
           </div>
           <Link href="/">
             <Button 
@@ -1074,18 +1077,7 @@ export default function ActivityPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Floating Back Button - Bottom Center */}
-      <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
-        <Link href="/">
-          <Button 
-            size="lg" 
-            className="rounded-full w-14 h-14 shadow-lg hover:shadow-xl transition-all duration-200 bg-primary hover:bg-primary/90" 
-            data-testid="button-back-home"
-          >
-            <ArrowLeft className="h-6 w-6" />
-          </Button>
-        </Link>
-      </div>
+
     </div>
   );
 }
