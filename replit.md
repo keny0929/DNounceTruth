@@ -6,6 +6,10 @@ DNounce is a community-driven truth platform designed to provide evidence-based 
 
 ## Recent Changes (August 8, 2025)
 
+- **Dynamic Activity Page**: Single-page user type switching system replacing separate profile pages
+- **User Type Selection**: Click cards to switch between plaintiff, defendant, voter, and community views within same page
+- **Visual State Indicators**: Selected cards show colored borders and backgrounds for clear feedback
+- **Dynamic Headers**: Page title and description change based on selected user type with role-specific colors
 - **Profile Setup System**: Fully functional profile creation with auto-generated permanent display names
 - **Anonymous Identity Protection**: Display names are generated once and never change, providing consistent anonymity
 - **Authentication Integration**: Complete Replit Auth integration with PostgreSQL session storage
@@ -53,6 +57,7 @@ Preferred communication style: Simple, everyday language.
 - **User Roles**: Support for different user types (verified investigators, community members, defendants)
 
 ### Core Features
+- **Dynamic Activity Interface**: Single-page user experience with role-based content switching (plaintiff, defendant, voter, community views)
 - **Anonymous Identity Protection**: Auto-generated permanent display names (e.g., "BraveTruth42") that replace user emails in all public interactions and NEVER change once assigned
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
