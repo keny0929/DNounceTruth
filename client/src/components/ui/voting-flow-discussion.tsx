@@ -107,12 +107,13 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
 
   // Comment mutations
   const createCommentMutation = useMutation({
-    mutationFn: async (data: { content: string; threadType: string; authorType?: string; voterDecision?: string }) => {
+    mutationFn: async (data: { content: string; threadType: string; authorType?: string; voterDecision?: string; parentId?: string }) => {
       return apiRequest(`/api/cases/${caseId}/comments`, "POST", {
         content: data.content,
         threadType: data.threadType,
         authorType: data.authorType || 'community',
         voterDecision: data.voterDecision,
+        parentCommentId: data.parentId,
       });
     },
     onSuccess: () => {

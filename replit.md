@@ -48,8 +48,8 @@ Preferred communication style: Simple, everyday language.
 - **AI Verification**: Planned integration for document verification and deepfake detection
 - **Three-Thread Discussion System**: 
   - Pinned plaintiff/defendant debate (locked during voting)
-  - Public voter reasoning thread (voters only for top-level comments)
-  - General community discussion (open to all)
+  - Voter reasoning thread (only voters create top-level posts, anyone can reply)
+  - General public discussion (pure popularity sorting by upvotes + replies)
 - **Public Voting System**: Non-anonymous community voting on case dismissal requests with public reasoning and accountability
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
