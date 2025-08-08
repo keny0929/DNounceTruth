@@ -297,6 +297,9 @@ export default function ActivityPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mt-20">
         <div className="flex justify-between items-center mb-8">
           <div>
+            <div className="bg-blue-100 border border-blue-300 rounded-lg p-3 mb-4">
+              <p className="text-blue-800 font-semibold">DEBUG: Current User Type = {selectedUserType}</p>
+            </div>
             <h1 className={`text-3xl md:text-4xl font-bold mb-4 ${getUserTypeInfo().color}`}>{getUserTypeInfo().title}</h1>
             <p className="text-xl text-gray-600">{getUserTypeInfo().description}</p>
           </div>
@@ -421,7 +424,7 @@ export default function ActivityPage() {
                 </div>
 
                 {/* Show warning badges if user has any quality issues */}
-                {(user?.lowQualityBadgeCount || 0) > 0 && (
+                {false && (
                   <div className="flex items-center space-x-2 p-2 bg-yellow-50 rounded-lg border border-yellow-200">
                     <AlertTriangle className="h-5 w-5 text-yellow-600" />
                     <div>
@@ -434,7 +437,7 @@ export default function ActivityPage() {
                 )}
 
                 {/* Show permanent badges if any */}
-                {(user?.permanentBadges?.length || 0) > 0 && (
+                {false && (
                   <div className="space-y-2">
                     {user?.permanentBadges?.map((badge: string, index: number) => (
                       <div key={index} className="flex items-center space-x-2 p-2 bg-red-50 rounded-lg border border-red-200">
@@ -566,7 +569,7 @@ export default function ActivityPage() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>Your Submitted Cases</span>
-                  <Badge variant="secondary">{userCases.length} cases</Badge>
+                  <Badge variant="secondary">{(userCases as any)?.length || 0} cases</Badge>
                 </CardTitle>
               </CardHeader>
               <CardContent>
@@ -575,7 +578,7 @@ export default function ActivityPage() {
                     <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
                     <p className="text-gray-600">Loading your cases...</p>
                   </div>
-                ) : userCases.length === 0 ? (
+                ) : (userCases as any)?.length === 0 ? (
                   <div className="text-center py-12">
                     <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                     <h3 className="text-lg font-medium text-gray-900 mb-2">No cases submitted yet</h3>
@@ -586,7 +589,7 @@ export default function ActivityPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {userCases.map((caseItem: any, index: number) => (
+                    {(userCases as any)?.map((caseItem: any, index: number) => (
                       <div 
                         key={caseItem.id || index} 
                         className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
