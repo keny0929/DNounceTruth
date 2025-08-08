@@ -44,13 +44,15 @@ Preferred communication style: Simple, everyday language.
 - **User Roles**: Support for different user types (verified investigators, community members, defendants)
 
 ### Core Features
-- **Case Submission**: Anonymous and authenticated case submission with defendant notification
+- **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
+- **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
 - **AI Verification**: Planned integration for document verification and deepfake detection
-- **Three-Thread Discussion System**: 
+- **Three-Thread Voting System**: 
   - Pinned plaintiff/defendant debate (locked during voting)
   - Voter reasoning thread (only voters create top-level posts sorted by popularity, anyone can reply)
   - General public discussion (pure popularity sorting by upvotes + replies)
-- **Public Voting System**: Non-anonymous community voting on case dismissal requests with public reasoning and accountability, designed to protect both accusers and defendants through transparent community moderation
+- **Community Voting**: Non-anonymous community voting on "Should this case remain public?" with public reasoning and accountability, designed to protect both accusers and defendants through transparent community moderation
+- **Voting Explanation**: Comprehensive explanation of voting decisions, voter responsibilities, and defendant protections prominently displayed on landing page and case pages
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS

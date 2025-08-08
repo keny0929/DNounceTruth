@@ -102,7 +102,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
   const isPinnedLocked = isVotingActive && pinnedComments.some(c => c.isLocked);
 
   // Check if current user has already voted
-  const userVoterComment = voterComments.find(c => c.userId === (user && 'id' in user ? user.id : undefined) && c.authorType === 'voter');
+  const userVoterComment = voterComments.find(c => c.userId === (user && typeof user === 'object' && 'id' in user ? user.id : undefined) && c.authorType === 'voter');
   const hasUserVoted = !!userVoterComment;
 
   // Comment mutations
@@ -312,7 +312,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
           </TabsTrigger>
           <TabsTrigger value="general" className="flex items-center space-x-2">
             <MessageSquare className="h-4 w-4" />
-            <span>Public Discussion</span>
+            <span>Community Discussion</span>
             <Badge variant="outline">{generalComments.length}</Badge>
           </TabsTrigger>
         </TabsList>
@@ -366,7 +366,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                 </div>
               )}
 
-              {isAuthenticated && !isPinnedLocked && (isSubmitter || (user && 'id' in user && user.id === 'defendant_user_id')) && (
+              {isAuthenticated && !isPinnedLocked && (isSubmitter || (user && typeof user === 'object' && 'id' in user && user.id === 'defendant_user_id')) && (
                 <div className="space-y-3 pt-4 border-t">
                   <Textarea
                     placeholder={isSubmitter ? "Reply as plaintiff..." : "Reply as defendant..."}
@@ -513,7 +513,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
             <CardHeader>
               <CardTitle className="flex items-center space-x-2">
                 <MessageSquare className="h-5 w-5" />
-                <span>General Public Discussion</span>
+                <span>Community Discussion</span>
                 <Badge variant="outline" className="ml-auto">
                   {generalComments.length} comment{generalComments.length !== 1 ? 's' : ''}
                 </Badge>
