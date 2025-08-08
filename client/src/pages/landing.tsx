@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { LocationAutocomplete } from "@/components/location-autocomplete";
+import { VotingExplanation } from "@/components/ui/voting-explanation";
 
 export default function Landing() {
   const [searchName, setSearchName] = useState("");
@@ -50,6 +51,13 @@ export default function Landing() {
                 data-testid="nav-how-it-works"
               >
                 How It Works
+              </button>
+              <button 
+                onClick={() => scrollToSection('voting')}
+                className="text-gray-700 hover:text-primary transition-colors"
+                data-testid="nav-voting"
+              >
+                Community Voting
               </button>
               <button 
                 onClick={() => scrollToSection('guidelines')}
@@ -369,6 +377,18 @@ export default function Landing() {
               </div>
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Voting Explanation Section */}
+      <section id="voting" className="py-20 bg-gray-50">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Community Voting</h2>
+            <p className="text-xl text-gray-600">Understand how our fair and transparent voting system works</p>
+          </div>
+          
+          <VotingExplanation />
         </div>
       </section>
 
