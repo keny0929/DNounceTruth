@@ -47,13 +47,14 @@ Preferred communication style: Simple, everyday language.
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
 - **AI Verification**: 72-hour verification period for document authenticity and deepfake detection
-- **24-Hour Cooling Period**: Mandatory waiting period between verification completion and voting escalation, allowing defendant response and community assessment
-- **Voting Escalation System**: Cases enter community voting only if they are Evidence-Based OR receive significant community interest
+- **24-Hour Cooling Period**: Mandatory waiting period between verification completion and publication, allowing defendant response and community assessment
+- **Default Publication**: Cases are published and remain public by default after verification and cooling periods
+- **Deletion Voting System**: Community voting only occurs when defendants request deletion AND participate in debate with plaintiffs
 - **Three-Thread Voting System**: 
   - Pinned plaintiff/defendant debate (locked during voting)
   - Voter reasoning thread (only voters create top-level posts sorted by popularity, anyone can reply)
   - General public discussion (pure popularity sorting by upvotes + replies)
-- **Community Voting**: Transparent voting on "Should this case remain public?" with voter anonymity options but visible vote decisions
+- **Community Voting**: Transparent voting on deletion requests "Should this case be deleted?" with voter anonymity options but visible vote decisions
 - **Badge Moderation System**: 
   - 5-Downvote Badge of Shame: Automatic 1-year "Low-Quality Voter" badge for poor explanations
   - 33% Voter Trigger + Public Execution: Permanent badge system requiring community consensus

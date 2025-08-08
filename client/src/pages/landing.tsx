@@ -165,7 +165,7 @@ export default function Landing() {
                 <Upload className="text-primary h-8 w-8" />
               </div>
               <h3 className="text-xl font-semibold mb-4">1. Submit Evidence</h3>
-              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system analyzes evidence during a 72-hour verification period, followed by a 24-hour cooling period before eligible cases enter community voting.</p>
+              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system analyzes evidence during a 72-hour verification period, followed by a 24-hour cooling period before publication. Cases remain public unless defendants request deletion and debate.</p>
             </div>
 
             {/* Step 2 */}
@@ -183,7 +183,7 @@ export default function Landing() {
                 <Vote className="text-accent h-8 w-8" />
               </div>
               <h3 className="text-xl font-semibold mb-4">3. Community Voting</h3>
-              <p className="text-gray-600">After verification and a 24-hour cooling period, cases enter community voting where members decide "Should this case remain public?" Cases are escalated to voting only if they meet evidence standards or receive sufficient community interest.</p>
+              <p className="text-gray-600">After verification and a 24-hour cooling period, cases are published. Community voting only occurs if a defendant requests deletion and engages in the debate process with the plaintiff.</p>
             </div>
           </div>
         </div>
@@ -408,7 +408,8 @@ export default function Landing() {
                 <div className="text-sm text-blue-800 space-y-1">
                   <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity and classification</p>
                   <p>• <strong>24-hour cooling period:</strong> Time for defendant response and community assessment</p>
-                  <p>• <strong>Voting escalation:</strong> Cases enter community voting if they meet evidence standards or community interest thresholds</p>
+                  <p>• <strong>Publication:</strong> Cases are published and remain public by default</p>
+                  <p>• <strong>Deletion voting:</strong> Only triggered if defendant requests deletion and participates in debate</p>
                   <p>• <strong>Anonymity options:</strong> Available for evidence-based cases only</p>
                   <p>• <strong>Defendant notification:</strong> Occurs immediately after verification period ends</p>
                 </div>
@@ -537,7 +538,7 @@ export default function Landing() {
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-600 flex items-center">
                     <Clock className="mr-2 h-4 w-4" />
-                    Case will undergo 72-hour verification + 24-hour cooling period before potential voting escalation
+                    Case will undergo 72-hour verification + 24-hour cooling period before publication
                   </div>
                   <Button 
                     type="submit" 

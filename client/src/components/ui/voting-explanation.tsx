@@ -26,10 +26,10 @@ export function VotingExplanation() {
         {/* Main Question */}
         <div className="text-center p-6 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 rounded-lg border">
           <h3 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-2">
-            Should this case remain public?
+            Should this case be deleted?
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            This case was escalated to community voting after passing verification and cooling period. You're deciding whether it deserves to stay visible.
+            The defendant has requested deletion of this published case and participated in the debate process. You're deciding whether to grant their deletion request.
           </p>
         </div>
 
@@ -39,8 +39,8 @@ export function VotingExplanation() {
             <div className="flex items-center space-x-3 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800">
               <CheckCircle className="h-8 w-8 text-green-500" />
               <div>
-                <h4 className="font-bold text-green-700 dark:text-green-300 text-lg">KEEP CASE</h4>
-                <p className="text-sm text-green-600 dark:text-green-400">This case should stay public</p>
+                <h4 className="font-bold text-green-700 dark:text-green-300 text-lg">KEEP PUBLISHED</h4>
+                <p className="text-sm text-green-600 dark:text-green-400">Deny deletion request - case stays public</p>
               </div>
             </div>
             
@@ -71,13 +71,13 @@ export function VotingExplanation() {
             <div className="flex items-center space-x-3 p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800">
               <XCircle className="h-8 w-8 text-red-500" />
               <div>
-                <h4 className="font-bold text-red-700 dark:text-red-300 text-lg">DROP CASE</h4>
-                <p className="text-sm text-red-600 dark:text-red-400">This case should be removed</p>
+                <h4 className="font-bold text-red-700 dark:text-red-300 text-lg">GRANT DELETION</h4>
+                <p className="text-sm text-red-600 dark:text-red-400">Approve deletion request - remove case</p>
               </div>
             </div>
             
             <div className="space-y-3">
-              <p className="font-medium text-gray-700 dark:text-gray-300">Vote DROP when:</p>
+              <p className="font-medium text-gray-700 dark:text-gray-300">Vote GRANT DELETION when:</p>
               <ul className="text-sm space-y-2 text-gray-600 dark:text-gray-400">
                 <li className="flex items-start space-x-2">
                   <div className="h-1.5 w-1.5 bg-red-500 rounded-full mt-2"></div>
@@ -126,8 +126,9 @@ export function VotingExplanation() {
           <div className="space-y-2 text-sm text-blue-600 dark:text-blue-400">
             <p><strong>1. Verification (72 hours):</strong> AI analyzes evidence authenticity and classifies as Evidence-Based or Opinion-Based</p>
             <p><strong>2. Cooling Period (24 hours):</strong> Defendant receives notification and can submit initial response</p>
-            <p><strong>3. Escalation Criteria:</strong> Cases enter voting if they are Evidence-Based OR receive significant community interest</p>
-            <p><strong>4. Community Voting:</strong> You're now deciding if this escalated case should remain public</p>
+            <p><strong>3. Publication:</strong> Cases are published and remain public by default</p>
+            <p><strong>4. Deletion Request:</strong> Defendant must request deletion AND participate in debate with plaintiff</p>
+            <p><strong>5. Community Voting:</strong> You're deciding whether to grant the defendant's deletion request</p>
           </div>
         </div>
 
