@@ -4,6 +4,15 @@
 
 DNounce is a community-driven truth platform designed to provide evidence-based accountability for public figures and organizations. The platform allows users to submit verified evidence against defendants, with a focus on AI-powered verification, community moderation, and legal notification processes. The system combines features similar to RateMyProfessors with sophisticated verification mechanisms, creating a transparent platform for accountability while protecting both accusers and defendants through proper legal procedures.
 
+## Recent Changes (August 8, 2025)
+
+- **Profile Setup System**: Fully functional profile creation with auto-generated permanent display names
+- **Anonymous Identity Protection**: Display names are generated once and never change, providing consistent anonymity
+- **Authentication Integration**: Complete Replit Auth integration with PostgreSQL session storage
+- **Database Schema**: Full migration completed with user profiles, defendants, cases, and evidence tables
+- **Navigation**: Back button functionality implemented across all pages
+- **Contact Preferences**: Role-based contact system (plaintiff/defendant: text+email, voters: platform messages)
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
@@ -44,6 +53,7 @@ Preferred communication style: Simple, everyday language.
 - **User Roles**: Support for different user types (verified investigators, community members, defendants)
 
 ### Core Features
+- **Anonymous Identity Protection**: Auto-generated permanent display names (e.g., "BraveTruth42") that replace user emails in all public interactions and NEVER change once assigned
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
 - **Comprehensive Legal Disclaimers**: Three-checkbox system with platform disclaimers, defendant legal action acknowledgment, and community protection notice

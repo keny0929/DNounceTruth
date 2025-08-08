@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown, Clock, Users, CheckCircle, XCircle, Shield } from "lucide-react";
+import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown, Clock, Users, CheckCircle, XCircle, Shield, Activity } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
 export default function ActivityPage() {

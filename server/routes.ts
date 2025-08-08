@@ -39,15 +39,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const { firstName, lastName, bio, location, preferredContactMethod } = req.body;
       
-      // Generate random display name automatically
-      const adjectives = ['Swift', 'Brave', 'Wise', 'Sharp', 'Bold', 'Clear', 'Fair', 'Just', 'True', 'Noble'];
-      const nouns = ['Truth', 'Light', 'Voice', 'Guard', 'Watch', 'Shield', 'Seeker', 'Mind', 'Heart', 'Soul'];
-      const randomAdjective = adjectives[Math.floor(Math.random() * adjectives.length)];
-      const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
-      const randomNum = Math.floor(Math.random() * 999) + 1;
-      const displayName = `${randomAdjective}${randomNoun}${randomNum}`;
+      // Get current user to check if they already have a display name
+      const currentUser = await storage.getUser(userId);
+      let displayName = currentUser?.displayName;
       
-      console.log("Generated display name:", displayName);
+      // Only generate display name if user doesn't have one (PERMANENT - never changes)
+      if (!displayName) {
+        const adjectives = ['Swift', 'Brave', 'Wise', 'Sharp', 'Bold', 'Clear', 'Fair', 'Just', 'True', 'Noble'];
+        const nouns = ['Truth', 'Light', 'Voice', 'Guard', 'Watch', 'Shield', 'Seeker', 'Mind', 'Heart', 'Soul'];
+        const randomAdjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+        const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
+        const randomNum = Math.floor(Math.random() * 999) + 1;
+        displayName = `${randomAdjective}${randomNoun}${randomNum}`;
+        console.log("Generated NEW permanent display name:", displayName);
+      } else {
+        console.log("Keeping existing display name:", displayName);
+      }
       
       // Set contact preferences: text+email for plaintiff/defendant, platform for voter/general
       const contactMethod = preferredContactMethod || 'both';
@@ -55,7 +62,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const profileData = {
         firstName,
         lastName,
-        displayName,
+        displayName, // Keep existing or assign new permanent one
         bio,
         location,
         preferredContactMethod: contactMethod
