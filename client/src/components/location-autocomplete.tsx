@@ -115,7 +115,7 @@ export function LocationAutocomplete({
           onKeyDown={handleKeyDown}
           onFocus={() => inputValue.length >= 2 && setIsOpen(true)}
           placeholder={placeholder}
-          className="pr-10"
+          className="pr-10 border-2 border-gray-300 focus:border-primary"
           data-testid="location-autocomplete-input"
         />
         <div className="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center space-x-1">
