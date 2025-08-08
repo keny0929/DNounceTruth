@@ -495,148 +495,115 @@ export default function Landing() {
                 </Alert>
               </div>
 
-              {/* Legal Certification */}
-              <div className="border-t border-gray-200 pt-6 space-y-6">
-                {/* Truth Certification */}
-                <div className="bg-gray-50 p-4 rounded-lg">
+              {/* Comprehensive Terms & Conditions */}
+              <div className="border-t border-gray-200 pt-6">
+                <div className="bg-gray-50 border border-gray-300 p-4 rounded-lg">
                   <div className="flex items-start space-x-3">
                     <input 
                       type="checkbox" 
                       required 
-                      className="mt-1"
-                      data-testid="checkbox-legal-certification"
+                      className="mt-1 h-4 w-4 text-primary focus:ring-primary border-gray-400 rounded"
+                      data-testid="checkbox-comprehensive-terms"
                     />
-                    <div className="text-sm text-gray-700">
-                      <p className="font-medium mb-2">Legal Certification (Required)</p>
-                      <p>I certify under penalty of perjury that:</p>
-                      <ul className="list-disc ml-4 mt-2 space-y-1">
-                        <li>All information provided is true and accurate to the best of my knowledge</li>
-                        <li>I have not exaggerated, omitted key facts, or made deliberate misrepresentations</li>
-                        <li>I understand that false accusations may result in legal action against me</li>
-                        <li>I have reviewed and agree to DNounce's Terms of Service and Content Policy</li>
-                      </ul>
+                    <div className="flex-1">
+                      <p className="font-semibold text-gray-900 mb-3">Terms & Conditions Agreement (Required)</p>
+                      <div className="border border-gray-300 rounded-lg p-4 max-h-64 overflow-y-auto bg-white">
+                        <div className="text-sm text-gray-700 space-y-4">
+                          
+                          <div>
+                            <h4 className="font-semibold text-gray-900 mb-2">Legal Certification</h4>
+                            <p className="mb-2">I certify under penalty of perjury that:</p>
+                            <ul className="list-disc ml-4 space-y-1">
+                              <li>All information provided is true and accurate to the best of my knowledge</li>
+                              <li>I have not exaggerated, omitted key facts, or made deliberate misrepresentations</li>
+                              <li>I understand that false accusations may result in legal action against me</li>
+                              <li>I have reviewed and agree to DNounce's Terms of Service and Content Policy</li>
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold text-gray-900 mb-2">Legal Consequences Warning</h4>
+                            <p className="mb-2">I understand that false accusations may result in legal action for:</p>
+                            <ul className="list-disc ml-4 space-y-1">
+                              <li><strong>Defamation/Libel:</strong> Publishing false statements that damage reputation</li>
+                              <li><strong>Intentional Infliction of Emotional Distress:</strong> Causing severe emotional harm</li>
+                              <li><strong>Tortious Interference:</strong> Damaging business relationships or employment</li>
+                              <li><strong>Filing False Reports:</strong> Submitting knowingly false information</li>
+                              <li><strong>Harassment:</strong> Persistent false accusations</li>
+                            </ul>
+                            <p className="mt-2 font-medium">I acknowledge these potential legal consequences and certify my submission is truthful.</p>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold text-gray-900 mb-2">Community Protection Notice</h4>
+                            <p className="mb-2">I understand and acknowledge that:</p>
+                            <ul className="list-disc ml-4 space-y-1">
+                              <li>This platform exists to help community members warn and protect each other from potential harm</li>
+                              <li>My submission is intended to serve the legitimate purpose of protecting others based on my genuine experience</li>
+                              <li>I am not acting out of malice, revenge, or personal vendetta</li>
+                              <li>I understand the significant legal responsibility that comes with this community protection mission</li>
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold text-gray-900 mb-2">Platform Disclaimers</h4>
+                            <p className="mb-2">I understand and acknowledge that:</p>
+                            <ul className="list-disc ml-4 space-y-1">
+                              <li><strong>DNounce is not responsible for any legal action taken against me</strong> by defendants or third parties as a result of my submissions</li>
+                              <li><strong>Defendants may pursue legal action directly against me</strong> for defamation, harassment, or other claims - DNounce cannot protect me from such actions</li>
+                              <li><strong>DNounce serves only as moderators and intermediaries</strong> - they do not endorse content or guarantee accuracy</li>
+                              <li>DNounce only verifies technical authenticity, not the truthfulness of claims</li>
+                              <li>I am solely responsible for compliance with all applicable laws</li>
+                            </ul>
+                          </div>
+
+                          <div>
+                            <h4 className="font-semibold text-gray-900 mb-2">Defendant Legal Action Acknowledgment</h4>
+                            <p className="mb-2">I specifically acknowledge that:</p>
+                            <ul className="list-disc ml-4 space-y-1">
+                              <li>Defendants may hire lawyers and sue me personally for my submissions</li>
+                              <li>DNounce cannot defend me or protect me from such legal action</li>
+                              <li>DNounce's role is limited to being moderators and technical intermediaries</li>
+                              <li>I will be personally responsible for defending any legal challenges to my submissions</li>
+                              <li>I understand the risks of potential litigation and accept full responsibility</li>
+                            </ul>
+                          </div>
+
+                        </div>
+                      </div>
+                      <p className="mt-3 text-sm font-medium text-gray-900">
+                        By checking this box, I acknowledge that I have read, understood, and agree to all terms above.
+                      </p>
                     </div>
                   </div>
                 </div>
+              </div>
 
-                {/* Legal Consequences Warning */}
-                <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <input 
-                      type="checkbox" 
-                      required 
-                      className="mt-1"
-                      data-testid="checkbox-legal-warning"
-                    />
-                    <div className="text-sm text-gray-700">
-                      <p className="font-medium mb-2">Legal Consequences Warning (Required)</p>
-                      <p className="mb-2">I understand that false accusations may result in legal action for:</p>
-                      <ul className="list-disc ml-4 space-y-1 text-xs">
-                        <li><strong>Defamation/Libel:</strong> Publishing false statements that damage reputation</li>
-                        <li><strong>Intentional Infliction of Emotional Distress:</strong> Causing severe emotional harm</li>
-                        <li><strong>Tortious Interference:</strong> Damaging business relationships or employment</li>
-                        <li><strong>Filing False Reports:</strong> Submitting knowingly false information</li>
-                        <li><strong>Harassment:</strong> Persistent false accusations</li>
-                      </ul>
-                      <p className="mt-2 font-medium">I acknowledge these potential legal consequences and certify my submission is truthful.</p>
-                    </div>
-                  </div>
+              <div className="flex items-center justify-between">
+                <div className="text-sm text-gray-600 flex items-center">
+                  <Clock className="mr-2 h-4 w-4" />
+                  Case will undergo 72-hour verification + 24-hour plaintiff notification before publication
                 </div>
-
-                {/* Community Protection Notice */}
-                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <input 
-                      type="checkbox" 
-                      required 
-                      className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                      data-testid="checkbox-community-protection"
-                    />
-                    <div className="text-sm text-blue-800">
-                      <p className="font-medium mb-2">Community Protection Notice (Required)</p>
-                      <p className="mb-2">I understand and acknowledge that:</p>
-                      <ul className="list-disc ml-4 space-y-1">
-                        <li>This platform exists to help community members warn and protect each other from potential harm</li>
-                        <li>My submission is intended to serve the legitimate purpose of protecting others based on my genuine experience</li>
-                        <li>I am not acting out of malice, revenge, or personal vendetta</li>
-                        <li>I understand the significant legal responsibility that comes with this community protection mission</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Platform Disclaimers Checkbox */}
-                <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <input 
-                      type="checkbox" 
-                      required 
-                      className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
-                      data-testid="checkbox-platform-disclaimers"
-                    />
-                    <div className="text-sm text-red-800">
-                      <p className="font-medium mb-2">Platform Disclaimers (Required)</p>
-                      <p className="mb-2">I understand and acknowledge that:</p>
-                      <ul className="list-disc ml-4 space-y-1">
-                        <li><strong>DNounce is not responsible for any legal action taken against me</strong> by defendants or third parties as a result of my submissions</li>
-                        <li><strong>Defendants may pursue legal action directly against me</strong> for defamation, harassment, or other claims - DNounce cannot protect me from such actions</li>
-                        <li><strong>DNounce serves only as moderators and intermediaries</strong> - they do not endorse content or guarantee accuracy</li>
-                        <li>DNounce only verifies technical authenticity, not the truthfulness of claims</li>
-                        <li>I am solely responsible for compliance with all applicable laws</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Defendant Legal Action Checkbox */}
-                <div className="bg-red-50 border border-red-300 p-4 rounded-lg">
-                  <div className="flex items-start space-x-3">
-                    <input 
-                      type="checkbox" 
-                      required 
-                      className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
-                      data-testid="checkbox-defendant-action"
-                    />
-                    <div className="text-sm text-red-800">
-                      <p className="font-medium mb-2">Defendant Legal Action Acknowledgment (Required)</p>
-                      <p className="mb-2">I specifically acknowledge that:</p>
-                      <ul className="list-disc ml-4 space-y-1">
-                        <li>Defendants may hire lawyers and sue me personally for my submissions</li>
-                        <li>DNounce cannot defend me or protect me from such legal action</li>
-                        <li>DNounce's role is limited to being moderators and technical intermediaries</li>
-                        <li>I will be personally responsible for defending any legal challenges to my submissions</li>
-                        <li>I understand the risks of potential litigation and accept full responsibility</li>
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between">
-                  <div className="text-sm text-gray-600 flex items-center">
-                    <Clock className="mr-2 h-4 w-4" />
-                    Case will undergo 72-hour verification + 24-hour plaintiff notification before publication
-                  </div>
-                  <div className="flex space-x-3">
-                    <Button 
-                      type="button"
-                      variant="outline" 
-                      className="px-6 py-3"
-                      onClick={() => {
-                        // Reset form or scroll to top
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      data-testid="button-cancel-case-form"
-                    >
-                      Cancel
-                    </Button>
-                    <Button 
-                      type="submit" 
-                      className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
-                      data-testid="button-submit-case-form"
-                    >
-                      Submit Case
-                    </Button>
-                  </div>
+                <div className="flex space-x-3">
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    className="px-6 py-3"
+                    onClick={() => {
+                      // Reset form or scroll to top
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    data-testid="button-cancel-case-form"
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit" 
+                    className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
+                    data-testid="button-submit-case-form"
+                  >
+                    Submit Case
+                  </Button>
                 </div>
               </div>
             </form>
