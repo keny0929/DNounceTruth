@@ -171,13 +171,23 @@ export default function Home() {
                       <h3 className="text-lg font-semibold text-gray-900">
                         {safeUser?.firstName ? `${safeUser.firstName} ${safeUser.lastName || ''}`.trim() : safeUser?.email || 'User'}
                       </h3>
-                      <div className="flex items-center space-x-3 text-sm text-gray-600">
+                      <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 mt-1">
                         <div className="flex items-center">
-                          <Star className="h-4 w-4 text-yellow-500 mr-1" />
-                          <span className="font-medium">4.2 Rating</span>
+                          <Star className="h-3 w-3 text-blue-500 mr-1" />
+                          <span>Plaintiff: 4.2/5</span>
                         </div>
-                        <span>•</span>
-                        <span>Community Member</span>
+                        <div className="flex items-center">
+                          <Star className="h-3 w-3 text-green-500 mr-1" />
+                          <span>Community: 4.5/5</span>
+                        </div>
+                        <div className="flex items-center">
+                          <Star className="h-3 w-3 text-purple-500 mr-1" />
+                          <span>Voter: 4.1/5</span>
+                        </div>
+                        <div className="flex items-center">
+                          <Star className="h-3 w-3 text-gray-500 mr-1" />
+                          <span>Defendant: N/A</span>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -291,22 +301,45 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Quality Score Alert */}
-                  <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-primary/5 rounded-lg border border-blue-200">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-2">
-                        <TrendingUp className="h-4 w-4 text-blue-600" />
-                        <div>
-                          <div className="text-sm font-medium text-blue-900">Quality Score: 4.2/5</div>
-                          <div className="text-xs text-blue-600">
-                            Based on voter reasoning quality and case verification rates
-                          </div>
+                  {/* Rating Breakdown */}
+                  <div className="mt-4 p-4 bg-gradient-to-r from-blue-50 to-primary/5 rounded-lg border border-blue-200">
+                    <h4 className="text-sm font-semibold text-blue-900 mb-3 flex items-center">
+                      <TrendingUp className="h-4 w-4 mr-2" />
+                      Rating Breakdown by Role
+                    </h4>
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="flex items-center justify-between p-2 bg-white rounded border border-blue-100">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                          <span className="text-xs font-medium text-gray-700">As Plaintiff</span>
                         </div>
+                        <span className="text-sm font-bold text-blue-600">4.2/5</span>
                       </div>
-                      <div className="text-right">
-                        <div className="text-xs text-blue-600">Next goal:</div>
-                        <div className="text-sm font-medium text-blue-900">Quality Analyst (4.5)</div>
+                      <div className="flex items-center justify-between p-2 bg-white rounded border border-green-100">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                          <span className="text-xs font-medium text-gray-700">As Community Member</span>
+                        </div>
+                        <span className="text-sm font-bold text-green-600">4.5/5</span>
                       </div>
+                      <div className="flex items-center justify-between p-2 bg-white rounded border border-purple-100">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                          <span className="text-xs font-medium text-gray-700">As Voter</span>
+                        </div>
+                        <span className="text-sm font-bold text-purple-600">4.1/5</span>
+                      </div>
+                      <div className="flex items-center justify-between p-2 bg-white rounded border border-gray-100">
+                        <div className="flex items-center space-x-2">
+                          <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+                          <span className="text-xs font-medium text-gray-700">As Defendant</span>
+                        </div>
+                        <span className="text-sm font-bold text-gray-500">N/A</span>
+                      </div>
+                    </div>
+                    <div className="mt-3 text-center">
+                      <div className="text-xs text-blue-600">Overall Quality Score:</div>
+                      <div className="text-lg font-bold text-blue-900">4.3/5</div>
                     </div>
                   </div>
                 </div>

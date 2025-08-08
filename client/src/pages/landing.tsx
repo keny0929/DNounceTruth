@@ -543,6 +543,28 @@ export default function Landing() {
                   </div>
                 </div>
 
+                {/* Community Protection Notice */}
+                <div className="bg-blue-50 border border-blue-200 p-4 rounded-lg">
+                  <div className="flex items-start space-x-3">
+                    <input 
+                      type="checkbox" 
+                      required 
+                      className="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+                      data-testid="checkbox-community-protection"
+                    />
+                    <div className="text-sm text-blue-800">
+                      <p className="font-medium mb-2">Community Protection Notice (Required)</p>
+                      <p className="mb-2">I understand and acknowledge that:</p>
+                      <ul className="list-disc ml-4 space-y-1">
+                        <li>This platform exists to help community members warn and protect each other from potential harm</li>
+                        <li>My submission is intended to serve the legitimate purpose of protecting others based on my genuine experience</li>
+                        <li>I am not acting out of malice, revenge, or personal vendetta</li>
+                        <li>I understand the significant legal responsibility that comes with this community protection mission</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Platform Disclaimers Checkbox */}
                 <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
                   <div className="flex items-start space-x-3">

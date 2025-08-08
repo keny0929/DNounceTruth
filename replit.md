@@ -46,6 +46,7 @@ Preferred communication style: Simple, everyday language.
 ### Core Features
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
+- **Comprehensive Legal Disclaimers**: Three-checkbox system with platform disclaimers, defendant legal action acknowledgment, and community protection notice
 - **AI Verification**: 72-hour verification period for document authenticity and deepfake detection
 - **24-Hour Plaintiff Notification**: Mandatory notification period before publication where plaintiff learns case classification
 - **Default Publication**: Cases are published and remain public by default after verification and notification
@@ -60,6 +61,7 @@ Preferred communication style: Simple, everyday language.
   - 5-Downvote Badge of Shame: Automatic 1-year "Low-Quality Voter" badge for poor explanations
   - 33% Voter Trigger + Public Execution: Permanent badge system requiring community consensus
 - **Voting Explanations**: Effectively required due to badge system consequences - poor explanations lead to permanent reputation damage
+- **Multi-Role Rating System**: Users receive separate ratings for four distinct roles (Plaintiff, Community Member, Voter, Defendant) since they can fulfill multiple roles simultaneously
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS after verification period
