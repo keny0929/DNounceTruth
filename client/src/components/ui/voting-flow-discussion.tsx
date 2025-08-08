@@ -37,6 +37,7 @@ interface Comment {
   threadType: 'pinned_debate' | 'voter_reasoning' | 'general';
   authorType: 'plaintiff' | 'defendant' | 'community' | 'voter';
   voterDecision?: 'keep' | 'drop';
+  isAnonymous: boolean;
   isLocked: boolean;
   parentCommentId?: string;
   upvotes: number;
@@ -75,6 +76,7 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
   const [newComment, setNewComment] = useState("");
   const [newVoterComment, setNewVoterComment] = useState("");
   const [voterDecision, setVoterDecision] = useState<'keep' | 'drop'>('keep');
+  const [isVoteAnonymous, setIsVoteAnonymous] = useState(false);
   const [activeTab, setActiveTab] = useState<"pinned" | "voting" | "general">("pinned");
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [replyText, setReplyText] = useState("");
@@ -107,13 +109,14 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
 
   // Comment mutations
   const createCommentMutation = useMutation({
-    mutationFn: async (data: { content: string; threadType: string; authorType?: string; voterDecision?: string; parentId?: string }) => {
+    mutationFn: async (data: { content: string; threadType: string; authorType?: string; voterDecision?: string; parentId?: string; isAnonymous?: boolean }) => {
       return apiRequest(`/api/cases/${caseId}/comments`, "POST", {
         content: data.content,
         threadType: data.threadType,
         authorType: data.authorType || 'community',
         voterDecision: data.voterDecision,
         parentCommentId: data.parentId,
+        isAnonymous: data.isAnonymous || false,
       });
     },
     onSuccess: () => {
@@ -158,12 +161,14 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
   };
 
   const handleSubmitVoterComment = () => {
-    if (!newVoterComment.trim()) return;
+    // Allow vote submission even without written reasoning
+    const content = newVoterComment.trim() || `Voted to ${voterDecision} this case.`;
     createCommentMutation.mutate({ 
-      content: newVoterComment, 
+      content, 
       threadType: 'voter_reasoning',
       authorType: 'voter',
-      voterDecision 
+      voterDecision,
+      isAnonymous: isVoteAnonymous
     });
   };
 
@@ -185,13 +190,15 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
   };
 
   const renderComment = (comment: Comment, isNested = false) => {
-    const userName = comment.user?.firstName && comment.user?.lastName 
-      ? `${comment.user.firstName} ${comment.user.lastName}`
-      : comment.user?.email?.split('@')[0] || 'Anonymous';
+    const userName = comment.isAnonymous ? 'Anonymous Voter' : 
+      (comment.user?.firstName && comment.user?.lastName 
+        ? `${comment.user.firstName} ${comment.user.lastName}`
+        : comment.user?.email?.split('@')[0] || 'Anonymous');
     
-    const avatarInitials = comment.user?.firstName && comment.user?.lastName
-      ? `${comment.user.firstName[0]}${comment.user.lastName[0]}`.toUpperCase()
-      : userName[0]?.toUpperCase() || 'U';
+    const avatarInitials = comment.isAnonymous ? 'AV' :
+      (comment.user?.firstName && comment.user?.lastName
+        ? `${comment.user.firstName[0]}${comment.user.lastName[0]}`.toUpperCase()
+        : userName[0]?.toUpperCase() || 'U');
 
     return (
       <div key={comment.id} className={`space-y-3 ${isNested ? 'ml-6 border-l-2 border-l-gray-200 dark:border-l-gray-700 pl-4' : ''}`}>
@@ -475,23 +482,61 @@ export function VotingFlowDiscussion({ caseId, isSubmitter }: VotingFlowDiscussi
                       </Button>
                     </div>
                   </div>
+                  
+                  {/* Anonymity Option */}
+                  <div className="flex items-center space-x-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <input 
+                      type="checkbox" 
+                      id="anonymous-vote"
+                      checked={isVoteAnonymous}
+                      onChange={(e) => setIsVoteAnonymous(e.target.checked)}
+                      className="h-4 w-4"
+                      data-testid="checkbox-anonymous-vote"
+                    />
+                    <label htmlFor="anonymous-vote" className="text-sm font-medium cursor-pointer">
+                      {isVoteAnonymous ? (
+                        <>
+                          <Lock className="h-4 w-4 inline mr-1" />
+                          Vote anonymously
+                        </>
+                      ) : (
+                        <>
+                          <Unlock className="h-4 w-4 inline mr-1" />
+                          Vote publicly
+                        </>
+                      )}
+                    </label>
+                    <span className="text-xs text-gray-500">
+                      {isVoteAnonymous ? "Your identity will be hidden" : "Your name will be shown"}
+                    </span>
+                  </div>
+
                   <Textarea
-                    placeholder="Explain your reasoning for this vote (required for transparency)..."
+                    placeholder="Explain your reasoning for this vote (highly recommended for transparency)..."
                     value={newVoterComment}
                     onChange={(e) => setNewVoterComment(e.target.value)}
                     data-testid="textarea-voter-reasoning"
                   />
+                  
                   <Button 
                     onClick={handleSubmitVoterComment} 
-                    disabled={createCommentMutation.isPending || !newVoterComment.trim()}
+                    disabled={createCommentMutation.isPending}
                     data-testid="button-submit-voter-reasoning"
                   >
                     <Shield className="h-4 w-4 mr-2" />
-                    {createCommentMutation.isPending ? "Posting Vote..." : "Post Vote & Reasoning"}
+                    {createCommentMutation.isPending ? "Posting Vote..." : 
+                     newVoterComment.trim() ? "Post Vote & Reasoning" : "Post Vote Only"}
                   </Button>
-                  <p className="text-xs text-gray-600 dark:text-gray-400">
-                    Your vote and reasoning will be public as a top-level post. Community members can reply to discuss your decision.
-                  </p>
+                  
+                  <div className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                    <p>
+                      {isVoteAnonymous ? "Your vote will be anonymous" : "Your vote and name will be public"} 
+                      {newVoterComment.trim() ? " with your reasoning displayed as a top-level post." : " without written reasoning."}
+                    </p>
+                    <p className="font-medium">
+                      💡 Written reasoning is highly recommended to help the community understand your decision.
+                    </p>
+                  </div>
                 </div>
               )}
 

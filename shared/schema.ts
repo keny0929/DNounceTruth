@@ -95,6 +95,7 @@ export const comments = pgTable("comments", {
   threadType: varchar("thread_type").notNull().default('general'), // 'pinned_debate', 'voter_reasoning', 'general'
   authorType: varchar("author_type").notNull().default('community'), // 'plaintiff', 'defendant', 'community', 'voter'
   voterDecision: varchar("voter_decision"), // 'keep', 'drop' - only for voter comments
+  isAnonymous: boolean("is_anonymous").default(false), // Voters can choose anonymity for their reasoning posts
   isDefendantResponse: boolean("is_defendant_response").default(false),
   isPinned: boolean("is_pinned").default(false),
   isLocked: boolean("is_locked").default(false), // Lock pinned debate during voting
@@ -121,14 +122,14 @@ export const voteRequests = pgTable("vote_requests", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-// Individual votes on vote requests (NON-ANONYMOUS - Community voting is public for transparency)
+// Individual votes on vote requests (Voters can choose anonymity)
 export const votes = pgTable("votes", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   voteRequestId: varchar("vote_request_id").notNull().references(() => voteRequests.id),
   userId: varchar("user_id").notNull().references(() => users.id),
   voteType: varchar("vote_type").notNull(), // 'for', 'against'
-  reasoning: text("reasoning"), // Optional explanation for the vote
-  isPublic: boolean("is_public").default(true), // Community votes are public for accountability
+  reasoning: text("reasoning"), // Optional explanation for the vote (highly recommended but not required)
+  isAnonymous: boolean("is_anonymous").default(false), // Voters can choose to remain anonymous
   createdAt: timestamp("created_at").defaultNow(),
 });
 
