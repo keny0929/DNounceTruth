@@ -35,17 +35,19 @@ export default function ActivityPage() {
   };
 
   const handleUpvotesClick = () => {
-    console.log('Upvotes clicked - switching to community view');
+    console.log('===== UPVOTES CLICK HANDLER TRIGGERED =====');
     console.log('Current selected user type:', selectedUserType);
     setSelectedUserType('community');
-    console.log('Set to community');
+    console.log('Changed to community');
+    console.log('===============================================');
   };
 
   const handleDownvotesClick = () => {
-    console.log('Downvotes clicked - switching to voter view');
+    console.log('===== DOWNVOTES CLICK HANDLER TRIGGERED =====');
     console.log('Current selected user type:', selectedUserType);
     setSelectedUserType('voter');
-    console.log('Set to voter');
+    console.log('Changed to voter');
+    console.log('===============================================');
   };
 
   // Get user type specific title and description
@@ -512,9 +514,9 @@ export default function ActivityPage() {
             <Card 
               className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'community' ? 'border-4 border-green-500 bg-green-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
+                console.log('===== UPVOTES CARD CLICKED =====');
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('Upvotes clicked!');
                 handleUpvotesClick();
               }}
               data-testid="card-upvotes-received"
@@ -532,9 +534,9 @@ export default function ActivityPage() {
             <Card 
               className={`cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105 ${selectedUserType === 'voter' ? 'border-4 border-red-500 bg-red-50' : 'border-2 border-gray-200'}`}
               onClick={(e) => {
+                console.log('===== DOWNVOTES CARD CLICKED =====');
                 e.preventDefault();
                 e.stopPropagation();
-                console.log('Downvotes clicked!');
                 handleDownvotesClick();
               }}
               data-testid="card-downvotes-received"
