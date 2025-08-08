@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
-import { Search, FileText, Shield, Clock, Users, Scale, Upload, Bot, Gavel, User, Calendar, MessageSquare, ShieldCheck, MapPin } from "lucide-react";
+import { Search, FileText, Shield, Clock, Users, Scale, Upload, Bot, Gavel, User, Calendar, MessageSquare, ShieldCheck, MapPin, Vote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -180,10 +180,10 @@ export default function Landing() {
             {/* Step 3 */}
             <div className="text-center p-8 rounded-2xl border border-gray-200 hover:shadow-lg transition-shadow">
               <div className="bg-accent/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Gavel className="text-accent h-8 w-8" />
+                <Vote className="text-accent h-8 w-8" />
               </div>
-              <h3 className="text-xl font-semibold mb-4">3. Community Discussion</h3>
-              <p className="text-gray-600">Published cases receive community engagement through comments, voting, and empathy reactions. Defendant response opportunities available alongside transparent scoring system.</p>
+              <h3 className="text-xl font-semibold mb-4">3. Community Voting</h3>
+              <p className="text-gray-600">Published cases enter community voting where members decide "Should this case remain public?" through transparent, accountable voting with defendant protections and response opportunities.</p>
             </div>
           </div>
         </div>
