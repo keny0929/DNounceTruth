@@ -8,12 +8,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export default function ActivityPage() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading, user } = useAuth();
-  const [activeTab, setActiveTab] = useState("my-cases");
+  const [location] = useLocation();
+  const urlParams = new URLSearchParams(location.split('?')[1] || '');
+  const filter = urlParams.get('filter') || 'submitted';
+  const [activeTab, setActiveTab] = useState(filter === 'received' ? 'received-cases' : 'my-cases');
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -33,6 +36,12 @@ export default function ActivityPage() {
   // Fetch user's cases
   const { data: userCases = [], isLoading: casesLoading } = useQuery({
     queryKey: ["/api/user/cases"],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch cases received
+  const { data: casesReceived = [], isLoading: receivedLoading } = useQuery({
+    queryKey: ["/api/user/cases/received"],
     enabled: isAuthenticated,
   });
 
@@ -293,10 +302,14 @@ export default function ActivityPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-4 mb-8">
+          <TabsList className="grid w-full grid-cols-5 mb-8">
             <TabsTrigger value="my-cases" data-testid="tab-my-cases" className="flex items-center space-x-2">
               <FileText className="h-4 w-4" />
-              <span>My Cases ({userCases.length})</span>
+              <span>Submitted ({userCases.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="received-cases" data-testid="tab-received-cases" className="flex items-center space-x-2">
+              <AlertTriangle className="h-4 w-4" />
+              <span>Received ({casesReceived.length})</span>
             </TabsTrigger>
             <TabsTrigger value="my-votes" data-testid="tab-my-votes" className="flex items-center space-x-2">
               <Vote className="h-4 w-4" />
@@ -384,6 +397,86 @@ export default function ActivityPage() {
                           <Button variant="default" className="bg-primary text-white hover:bg-blue-700">
                             View Details
                           </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Received Cases Tab */}
+          <TabsContent value="received-cases">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Cases Received (As Defendant)</span>
+                  <Badge variant="secondary">{casesReceived.length} cases</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {receivedLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading cases received...</p>
+                  </div>
+                ) : casesReceived.length === 0 ? (
+                  <div className="text-center py-12">
+                    <AlertTriangle className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No cases received yet</h3>
+                    <p className="text-gray-600 mb-4">Cases against you will appear here after verification</p>
+                    <p className="text-sm text-gray-500">
+                      You'll be notified via email when cases are published
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {casesReceived.map((caseItem: any, index: number) => (
+                      <div 
+                        key={caseItem.id || index} 
+                        className="border border-red-200 bg-red-50/50 rounded-lg p-6 hover:shadow-md transition-shadow"
+                        data-testid={`received-case-card-${index}`}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="text-lg font-semibold text-gray-900" data-testid={`text-received-case-title-${index}`}>
+                            {caseItem.title || 'Case Against You'}
+                          </h4>
+                          <div className="flex items-center space-x-2">
+                            {caseItem.isEvidenceBased ? (
+                              <Badge className="bg-accent/10 text-accent font-medium">EVIDENCE-BASED</Badge>
+                            ) : (
+                              <Badge className="bg-warning/10 text-warning font-medium">OPINION-BASED</Badge>
+                            )}
+                            <Badge variant="outline" className="font-medium">
+                              {caseItem.verificationStatus || 'pending'}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <p className="text-gray-600 mb-4 line-clamp-2">
+                          {caseItem.summary || 'No summary provided'}
+                        </p>
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4 text-sm text-gray-500">
+                            <span className="flex items-center">
+                              <Calendar className="mr-1 h-4 w-4" />
+                              {caseItem.publishedAt ? new Date(caseItem.publishedAt).toLocaleDateString() : 'Unknown date'}
+                            </span>
+                            <span className="flex items-center">
+                              <MessageSquare className="mr-1 h-4 w-4" />
+                              {caseItem.commentCount || 0} comments
+                            </span>
+                          </div>
+                          <div className="flex space-x-2">
+                            <Button variant="outline" className="text-red-600 border-red-300 hover:bg-red-50">
+                              Request Deletion
+                            </Button>
+                            <Button variant="default" className="bg-primary text-white hover:bg-blue-700">
+                              View Case
+                            </Button>
+                          </div>
                         </div>
                       </div>
                     ))}

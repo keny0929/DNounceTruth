@@ -205,18 +205,24 @@ export default function Home() {
 
                 {/* Stats Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-                  <div className="text-center p-3 bg-primary/5 rounded-lg">
-                    <div className="text-xl font-bold text-primary">{safeCases.length || 0}</div>
-                    <div className="text-xs text-gray-600">Cases Submitted</div>
-                  </div>
-                  <div className="text-center p-3 bg-accent/5 rounded-lg">
-                    <div className="text-xl font-bold text-accent">{safeCasesReceived.length || 0}</div>
-                    <div className="text-xs text-gray-600">Cases Received</div>
-                  </div>
-                  <div className="text-center p-3 bg-green-50 rounded-lg">
-                    <div className="text-xl font-bold text-green-600">12</div>
-                    <div className="text-xs text-gray-600">Upvotes Received</div>
-                  </div>
+                  <Link href="/activity?filter=submitted">
+                    <div className="text-center p-3 bg-primary/5 rounded-lg hover:bg-primary/10 transition-colors cursor-pointer">
+                      <div className="text-xl font-bold text-primary">{safeCases.length || 0}</div>
+                      <div className="text-xs text-gray-600">Cases Submitted</div>
+                    </div>
+                  </Link>
+                  <Link href="/activity?filter=received">
+                    <div className="text-center p-3 bg-accent/5 rounded-lg hover:bg-accent/10 transition-colors cursor-pointer">
+                      <div className="text-xl font-bold text-accent">{safeCasesReceived.length || 0}</div>
+                      <div className="text-xs text-gray-600">Cases Received</div>
+                    </div>
+                  </Link>
+                  <Link href="/activity?filter=upvotes">
+                    <div className="text-center p-3 bg-green-50 rounded-lg hover:bg-green-100 transition-colors cursor-pointer">
+                      <div className="text-xl font-bold text-green-600">0</div>
+                      <div className="text-xs text-gray-600">Upvotes Received</div>
+                    </div>
+                  </Link>
                   <div className="text-center p-3 bg-red-50 rounded-lg">
                     <div className="text-xl font-bold text-red-600">2</div>
                     <div className="text-xs text-gray-600">Downvotes Received</div>
