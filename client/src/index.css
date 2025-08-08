@@ -172,21 +172,4 @@
   .dnounce-select {
     @apply border-2 border-gray-300 focus:border-primary;
   }
-  
-  /* Force darker borders for all form inputs */
-  input[type="text"], 
-  input[type="email"], 
-  input[type="tel"], 
-  textarea, 
-  select {
-    @apply border-2 border-gray-400 !important;
-  }
-  
-  input[type="text"]:focus, 
-  input[type="email"]:focus, 
-  input[type="tel"]:focus, 
-  textarea:focus, 
-  select:focus {
-    @apply border-primary !important;
-  }
 }
