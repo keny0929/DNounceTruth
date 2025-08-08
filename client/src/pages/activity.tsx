@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle, Settings, LogOut, ChevronDown, Clock, Users, CheckCircle, XCircle, Shield, Activity } from "lucide-react";
 import { Link, useLocation } from "wouter";
 
@@ -18,6 +19,43 @@ export default function ActivityPage() {
   const urlParams = new URLSearchParams(location.split('?')[1] || '');
   const filter = urlParams.get('filter') || 'submitted';
   const [activeTab, setActiveTab] = useState(filter === 'received' ? 'received-cases' : 'my-cases');
+  const [roleSelectionDialog, setRoleSelectionDialog] = useState<{open: boolean, type: 'upvotes' | 'downvotes' | null}>({open: false, type: null});
+  const [, setLocation] = useLocation();
+
+  // Navigation handlers for role-based routing
+  const handleCasesSubmittedClick = () => {
+    setLocation('/profile-plaintiff');
+  };
+
+  const handleCasesReceivedClick = () => {
+    setLocation('/profile-defendant'); 
+  };
+
+  const handleUpvotesClick = () => {
+    setRoleSelectionDialog({open: true, type: 'upvotes'});
+  };
+
+  const handleDownvotesClick = () => {
+    setRoleSelectionDialog({open: true, type: 'downvotes'});
+  };
+
+  const handleRoleSelection = (role: 'voter' | 'community') => {
+    const type = roleSelectionDialog.type;
+    if (type === 'upvotes') {
+      if (role === 'voter') {
+        setLocation('/profile-voter?filter=upvotes');
+      } else {
+        setLocation('/profile-community?filter=upvotes');
+      }
+    } else if (type === 'downvotes') {
+      if (role === 'voter') {
+        setLocation('/profile-voter?filter=downvotes');
+      } else {
+        setLocation('/profile-community?filter=downvotes');
+      }
+    }
+    setRoleSelectionDialog({open: false, type: null});
+  };
 
   // Redirect to home if not authenticated
   useEffect(() => {
@@ -340,6 +378,61 @@ export default function ActivityPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          {/* Activity Statistics Grid - Clickable Cards */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            {/* Cases Submitted - Click to Plaintiff Profile */}
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
+              onClick={handleCasesSubmittedClick}
+              data-testid="card-cases-submitted"
+            >
+              <CardContent className="p-6 text-center">
+                <FileText className="h-8 w-8 text-primary mx-auto mb-2" />
+                <div className="text-2xl font-bold text-gray-900">{userCases.length}</div>
+                <div className="text-sm text-gray-600">Cases Submitted</div>
+              </CardContent>
+            </Card>
+
+            {/* Cases Received - Click to Defendant Profile */}
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
+              onClick={handleCasesReceivedClick}
+              data-testid="card-cases-received"
+            >
+              <CardContent className="p-6 text-center">
+                <AlertTriangle className="h-8 w-8 text-orange-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-gray-900">{casesReceived.length}</div>
+                <div className="text-sm text-gray-600">Cases Received</div>
+              </CardContent>
+            </Card>
+
+            {/* Upvotes Received - Click to open Role Selection Dialog */}
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
+              onClick={handleUpvotesClick}
+              data-testid="card-upvotes-received"
+            >
+              <CardContent className="p-6 text-center">
+                <ThumbsUp className="h-8 w-8 text-green-600 mx-auto mb-2" />
+                <div className="text-2xl font-bold text-gray-900">47</div>
+                <div className="text-sm text-gray-600">Upvotes Received</div>
+              </CardContent>
+            </Card>
+
+            {/* Downvotes Received - Click to open Role Selection Dialog */}
+            <Card 
+              className="cursor-pointer hover:shadow-lg transition-all duration-200 hover:scale-105" 
+              onClick={handleDownvotesClick}
+              data-testid="card-downvotes-received"
+            >
+              <CardContent className="p-6 text-center">
+                <ThumbsUp className="h-8 w-8 text-red-600 mx-auto mb-2 rotate-180" />
+                <div className="text-2xl font-bold text-gray-900">3</div>
+                <div className="text-sm text-gray-600">Downvotes Received</div>
+              </CardContent>
+            </Card>
+          </div>
+
           <TabsList className="grid w-full grid-cols-5 mb-8">
             <TabsTrigger value="my-cases" data-testid="tab-my-cases" className="flex items-center space-x-2">
               <FileText className="h-4 w-4" />
@@ -816,6 +909,62 @@ export default function ActivityPage() {
         </Tabs>
       </main>
       
+      {/* Role Selection Dialog */}
+      <Dialog open={roleSelectionDialog.open} onOpenChange={(open) => setRoleSelectionDialog({open, type: null})}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Choose Your Profile Type
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-gray-600">
+              You want to view your {roleSelectionDialog.type} as which type of user?
+            </p>
+            
+            <div className="space-y-3">
+              {/* Voter Option */}
+              <Card 
+                className="cursor-pointer hover:shadow-md transition-all duration-200 border-2 hover:border-primary/50" 
+                onClick={() => handleRoleSelection('voter')}
+                data-testid="option-voter-profile"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <Vote className="h-8 w-8 text-primary" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Voter Profile</h3>
+                      <p className="text-sm text-gray-600">
+                        View {roleSelectionDialog.type} from your voting activity and deletion case participation
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Community Member Option */}
+              <Card 
+                className="cursor-pointer hover:shadow-md transition-all duration-200 border-2 hover:border-primary/50" 
+                onClick={() => handleRoleSelection('community')}
+                data-testid="option-community-profile"
+              >
+                <CardContent className="p-4">
+                  <div className="flex items-center space-x-3">
+                    <Users className="h-8 w-8 text-green-600" />
+                    <div>
+                      <h3 className="font-semibold text-gray-900">Community Member Profile</h3>
+                      <p className="text-sm text-gray-600">
+                        View {roleSelectionDialog.type} from your general community interactions and discussions
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* Floating Back Button - Bottom Center */}
       <div className="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50">
         <Link href="/">
