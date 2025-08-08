@@ -5,6 +5,9 @@ import {
   evidence,
   comments,
   locations,
+  voteRequests,
+  votes,
+  commentVotes,
   type User,
   type UpsertUser,
   type Defendant,
@@ -15,6 +18,12 @@ import {
   type InsertEvidence,
   type Comment,
   type InsertComment,
+  type VoteRequest,
+  type InsertVoteRequest,
+  type Vote,
+  type InsertVote,
+  type CommentVote,
+  type InsertCommentVote,
   type Location,
   type InsertLocation,
 } from "@shared/schema";
@@ -58,6 +67,27 @@ export interface IStorage {
   // Comment operations
   createComment(comment: InsertComment): Promise<Comment>;
   getCommentsByCase(caseId: string): Promise<Comment[]>;
+  getPinnedDebateThread(caseId: string): Promise<Comment[]>;
+  getGeneralComments(caseId: string): Promise<Comment[]>;
+  updateCommentVotes(commentId: string): Promise<Comment>;
+  
+  // Comment voting operations
+  createCommentVote(vote: InsertCommentVote): Promise<CommentVote>;
+  getUserCommentVote(commentId: string, userId: string): Promise<CommentVote | undefined>;
+  deleteCommentVote(commentId: string, userId: string): Promise<void>;
+  
+  // Vote request operations
+  createVoteRequest(voteRequest: InsertVoteRequest): Promise<VoteRequest>;
+  getActiveVoteRequestsByCase(caseId: string): Promise<VoteRequest[]>;
+  getVoteRequest(id: string): Promise<VoteRequest | undefined>;
+  updateVoteRequestCounts(voteRequestId: string): Promise<VoteRequest>;
+  closeVoteRequest(voteRequestId: string, status: 'passed' | 'failed' | 'expired'): Promise<VoteRequest>;
+  
+  // Vote operations (NON-ANONYMOUS)
+  createVote(vote: InsertVote): Promise<Vote>;
+  getUserVoteOnRequest(voteRequestId: string, userId: string): Promise<Vote | undefined>;
+  deleteVote(voteRequestId: string, userId: string): Promise<void>;
+  getPublicVotesByRequest(voteRequestId: string): Promise<(Vote & { user: User })[]>;
   
   // Location operations
   createLocation(location: InsertLocation): Promise<Location>;
@@ -306,6 +336,232 @@ export class DatabaseStorage implements IStorage {
       .from(comments)
       .where(eq(comments.caseId, caseId))
       .orderBy(desc(comments.createdAt));
+  }
+
+  async getPinnedDebateThread(caseId: string): Promise<Comment[]> {
+    return db
+      .select()
+      .from(comments)
+      .where(and(
+        eq(comments.caseId, caseId),
+        eq(comments.threadType, 'pinned_debate')
+      ))
+      .orderBy(asc(comments.createdAt));
+  }
+
+  async getGeneralComments(caseId: string): Promise<Comment[]> {
+    return db
+      .select()
+      .from(comments)
+      .where(and(
+        eq(comments.caseId, caseId),
+        eq(comments.threadType, 'general')
+      ))
+      .orderBy(desc(comments.createdAt));
+  }
+
+  async updateCommentVotes(commentId: string): Promise<Comment> {
+    // Get vote counts
+    const upvoteCount = await db
+      .select({ count: sql`count(*)` })
+      .from(commentVotes)
+      .where(and(
+        eq(commentVotes.commentId, commentId),
+        eq(commentVotes.voteType, 'up')
+      ));
+
+    const downvoteCount = await db
+      .select({ count: sql`count(*)` })
+      .from(commentVotes)
+      .where(and(
+        eq(commentVotes.commentId, commentId),
+        eq(commentVotes.voteType, 'down')
+      ));
+
+    const [updatedComment] = await db
+      .update(comments)
+      .set({
+        upvotes: Number(upvoteCount[0].count),
+        downvotes: Number(downvoteCount[0].count),
+        updatedAt: new Date(),
+      })
+      .where(eq(comments.id, commentId))
+      .returning();
+
+    return updatedComment;
+  }
+
+  // Comment voting operations
+  async createCommentVote(vote: InsertCommentVote): Promise<CommentVote> {
+    const [newVote] = await db
+      .insert(commentVotes)
+      .values(vote)
+      .returning();
+
+    // Update comment vote counts
+    await this.updateCommentVotes(vote.commentId);
+
+    return newVote;
+  }
+
+  async getUserCommentVote(commentId: string, userId: string): Promise<CommentVote | undefined> {
+    const [vote] = await db
+      .select()
+      .from(commentVotes)
+      .where(and(
+        eq(commentVotes.commentId, commentId),
+        eq(commentVotes.userId, userId)
+      ));
+    return vote;
+  }
+
+  async deleteCommentVote(commentId: string, userId: string): Promise<void> {
+    await db
+      .delete(commentVotes)
+      .where(and(
+        eq(commentVotes.commentId, commentId),
+        eq(commentVotes.userId, userId)
+      ));
+
+    // Update comment vote counts
+    await this.updateCommentVotes(commentId);
+  }
+
+  // Vote request operations
+  async createVoteRequest(voteRequest: InsertVoteRequest): Promise<VoteRequest> {
+    const [newVoteRequest] = await db
+      .insert(voteRequests)
+      .values(voteRequest)
+      .returning();
+    return newVoteRequest;
+  }
+
+  async getActiveVoteRequestsByCase(caseId: string): Promise<VoteRequest[]> {
+    return db
+      .select()
+      .from(voteRequests)
+      .where(and(
+        eq(voteRequests.caseId, caseId),
+        eq(voteRequests.status, 'active'),
+        sql`expires_at > NOW()`
+      ))
+      .orderBy(desc(voteRequests.createdAt));
+  }
+
+  async getVoteRequest(id: string): Promise<VoteRequest | undefined> {
+    const [voteRequest] = await db
+      .select()
+      .from(voteRequests)
+      .where(eq(voteRequests.id, id));
+    return voteRequest;
+  }
+
+  async updateVoteRequestCounts(voteRequestId: string): Promise<VoteRequest> {
+    // Get vote counts
+    const forCount = await db
+      .select({ count: sql`count(*)` })
+      .from(votes)
+      .where(and(
+        eq(votes.voteRequestId, voteRequestId),
+        eq(votes.voteType, 'for')
+      ));
+
+    const againstCount = await db
+      .select({ count: sql`count(*)` })
+      .from(votes)
+      .where(and(
+        eq(votes.voteRequestId, voteRequestId),
+        eq(votes.voteType, 'against')
+      ));
+
+    const [updatedVoteRequest] = await db
+      .update(voteRequests)
+      .set({
+        votesFor: Number(forCount[0].count),
+        votesAgainst: Number(againstCount[0].count),
+        updatedAt: new Date(),
+      })
+      .where(eq(voteRequests.id, voteRequestId))
+      .returning();
+
+    return updatedVoteRequest;
+  }
+
+  async closeVoteRequest(voteRequestId: string, status: 'passed' | 'failed' | 'expired'): Promise<VoteRequest> {
+    const [closedVoteRequest] = await db
+      .update(voteRequests)
+      .set({
+        status,
+        updatedAt: new Date(),
+      })
+      .where(eq(voteRequests.id, voteRequestId))
+      .returning();
+    return closedVoteRequest;
+  }
+
+  // Vote operations
+  async createVote(vote: InsertVote): Promise<Vote> {
+    const [newVote] = await db
+      .insert(votes)
+      .values(vote)
+      .returning();
+
+    // Update vote request counts
+    await this.updateVoteRequestCounts(vote.voteRequestId);
+
+    return newVote;
+  }
+
+  async getUserVoteOnRequest(voteRequestId: string, userId: string): Promise<Vote | undefined> {
+    const [vote] = await db
+      .select()
+      .from(votes)
+      .where(and(
+        eq(votes.voteRequestId, voteRequestId),
+        eq(votes.userId, userId)
+      ));
+    return vote;
+  }
+
+  async deleteVote(voteRequestId: string, userId: string): Promise<void> {
+    await db
+      .delete(votes)
+      .where(and(
+        eq(votes.voteRequestId, voteRequestId),
+        eq(votes.userId, userId)
+      ));
+
+    // Update vote request counts
+    await this.updateVoteRequestCounts(voteRequestId);
+  }
+
+  async getPublicVotesByRequest(voteRequestId: string): Promise<(Vote & { user: User })[]> {
+    return db
+      .select({
+        id: votes.id,
+        voteRequestId: votes.voteRequestId,
+        userId: votes.userId,
+        voteType: votes.voteType,
+        reasoning: votes.reasoning,
+        isPublic: votes.isPublic,
+        createdAt: votes.createdAt,
+        user: {
+          id: users.id,
+          email: users.email,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          profileImageUrl: users.profileImageUrl,
+          createdAt: users.createdAt,
+          updatedAt: users.updatedAt,
+        }
+      })
+      .from(votes)
+      .innerJoin(users, eq(votes.userId, users.id))
+      .where(and(
+        eq(votes.voteRequestId, voteRequestId),
+        eq(votes.isPublic, true)
+      ))
+      .orderBy(desc(votes.createdAt));
   }
 
   // Location operations

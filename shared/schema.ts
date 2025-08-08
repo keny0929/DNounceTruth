@@ -92,12 +92,50 @@ export const comments = pgTable("comments", {
   caseId: varchar("case_id").notNull().references(() => cases.id),
   userId: varchar("user_id").references(() => users.id),
   content: text("content").notNull(),
+  threadType: varchar("thread_type").notNull().default('general'), // 'pinned_debate', 'general'
   isDefendantResponse: boolean("is_defendant_response").default(false),
+  isPinned: boolean("is_pinned").default(false),
   parentCommentId: varchar("parent_comment_id").references(() => comments.id),
   upvotes: integer("upvotes").default(0),
   downvotes: integer("downvotes").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Vote requests table for cases
+export const voteRequests = pgTable("vote_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull().references(() => cases.id),
+  requestedByUserId: varchar("requested_by_user_id").notNull().references(() => users.id),
+  requestType: varchar("request_type").notNull().default('dismiss_case'), // 'dismiss_case'
+  description: text("description"),
+  status: varchar("status").notNull().default('active'), // 'active', 'passed', 'failed', 'expired'
+  votesFor: integer("votes_for").default(0),
+  votesAgainst: integer("votes_against").default(0),
+  minimumVotesRequired: integer("minimum_votes_required").default(9),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Individual votes on vote requests (NON-ANONYMOUS - Community voting is public for transparency)
+export const votes = pgTable("votes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  voteRequestId: varchar("vote_request_id").notNull().references(() => voteRequests.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  voteType: varchar("vote_type").notNull(), // 'for', 'against'
+  reasoning: text("reasoning"), // Optional explanation for the vote
+  isPublic: boolean("is_public").default(true), // Community votes are public for accountability
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Comment votes (separate from vote requests)
+export const commentVotes = pgTable("comment_votes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  commentId: varchar("comment_id").notNull().references(() => comments.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  voteType: varchar("vote_type").notNull(), // 'up', 'down'
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const locations = pgTable("locations", {
@@ -147,11 +185,49 @@ export const commentsRelations = relations(comments, ({ one, many }) => ({
     references: [comments.id],
   }),
   replies: many(comments),
+  commentVotes: many(commentVotes),
+}));
+
+export const voteRequestsRelations = relations(voteRequests, ({ one, many }) => ({
+  case: one(cases, {
+    fields: [voteRequests.caseId],
+    references: [cases.id],
+  }),
+  requestedBy: one(users, {
+    fields: [voteRequests.requestedByUserId],
+    references: [users.id],
+  }),
+  votes: many(votes),
+}));
+
+export const votesRelations = relations(votes, ({ one }) => ({
+  voteRequest: one(voteRequests, {
+    fields: [votes.voteRequestId],
+    references: [voteRequests.id],
+  }),
+  user: one(users, {
+    fields: [votes.userId],
+    references: [users.id],
+  }),
+}));
+
+export const commentVotesRelations = relations(commentVotes, ({ one }) => ({
+  comment: one(comments, {
+    fields: [commentVotes.commentId],
+    references: [comments.id],
+  }),
+  user: one(users, {
+    fields: [commentVotes.userId],
+    references: [users.id],
+  }),
 }));
 
 export const usersRelations = relations(users, ({ many }) => ({
   submittedCases: many(cases),
   comments: many(comments),
+  voteRequests: many(voteRequests),
+  votes: many(votes),
+  commentVotes: many(commentVotes),
 }));
 
 // Zod schemas
@@ -193,6 +269,26 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
   downvotes: true,
 });
 
+export const insertVoteRequestSchema = createInsertSchema(voteRequests).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  votesFor: true,
+  votesAgainst: true,
+  status: true,
+});
+
+export const insertVoteSchema = createInsertSchema(votes).omit({
+  id: true,
+  createdAt: true,
+  isPublic: true,
+});
+
+export const insertCommentVoteSchema = createInsertSchema(commentVotes).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertLocationSchema = createInsertSchema(locations).omit({
   id: true,
 });
@@ -208,5 +304,11 @@ export type Evidence = typeof evidence.$inferSelect;
 export type InsertEvidence = z.infer<typeof insertEvidenceSchema>;
 export type Comment = typeof comments.$inferSelect;
 export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type VoteRequest = typeof voteRequests.$inferSelect;
+export type InsertVoteRequest = z.infer<typeof insertVoteRequestSchema>;
+export type Vote = typeof votes.$inferSelect;
+export type InsertVote = z.infer<typeof insertVoteSchema>;
+export type CommentVote = typeof commentVotes.$inferSelect;
+export type InsertCommentVote = z.infer<typeof insertCommentVoteSchema>;
 export type Location = typeof locations.$inferSelect;
 export type InsertLocation = z.infer<typeof insertLocationSchema>;

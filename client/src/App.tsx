@@ -9,6 +9,7 @@ import Home from "@/pages/home";
 import Search from "@/pages/search";
 import SubmitCase from "@/pages/submit-case";
 import DefendantProfile from "@/pages/defendant-profile";
+import CaseDetail from "@/pages/case-detail";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -21,6 +22,7 @@ function Router() {
           <Route path="/" component={Landing} />
           <Route path="/search" component={Search} />
           <Route path="/defendant/:id" component={DefendantProfile} />
+          <Route path="/case/:id" component={CaseDetail} />
         </>
       ) : (
         <>
@@ -28,6 +30,7 @@ function Router() {
           <Route path="/search" component={Search} />
           <Route path="/submit-case" component={SubmitCase} />
           <Route path="/defendant/:id" component={DefendantProfile} />
+          <Route path="/case/:id" component={CaseDetail} />
         </>
       )}
       <Route component={NotFound} />

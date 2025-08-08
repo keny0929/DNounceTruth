@@ -2,7 +2,14 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
-import { insertDefendantSchema, insertCaseSchema, insertCommentSchema } from "@shared/schema";
+import { 
+  insertDefendantSchema, 
+  insertCaseSchema, 
+  insertCommentSchema,
+  insertVoteRequestSchema,
+  insertVoteSchema,
+  insertCommentVoteSchema 
+} from "@shared/schema";
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -181,6 +188,260 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error fetching user cases:", error);
       res.status(500).json({ message: "Failed to fetch user cases" });
+    }
+  });
+
+  // Enhanced comment routes for threaded discussions
+  app.get('/api/cases/:id/comments/pinned', async (req, res) => {
+    try {
+      const comments = await storage.getPinnedDebateThread(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching pinned debate thread:", error);
+      res.status(500).json({ message: "Failed to fetch pinned debate thread" });
+    }
+  });
+
+  app.get('/api/cases/:id/comments/general', async (req, res) => {
+    try {
+      const comments = await storage.getGeneralComments(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching general comments:", error);
+      res.status(500).json({ message: "Failed to fetch general comments" });
+    }
+  });
+
+  // Comment voting routes
+  app.post('/api/comments/:id/vote', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const commentId = req.params.id;
+      const { voteType } = req.body; // 'up' or 'down'
+
+      if (!['up', 'down'].includes(voteType)) {
+        return res.status(400).json({ message: "Invalid vote type" });
+      }
+
+      // Check if user already voted
+      const existingVote = await storage.getUserCommentVote(commentId, userId);
+      
+      if (existingVote) {
+        if (existingVote.voteType === voteType) {
+          // Same vote type, remove vote
+          await storage.deleteCommentVote(commentId, userId);
+          res.json({ message: "Vote removed" });
+        } else {
+          // Different vote type, delete old and create new
+          await storage.deleteCommentVote(commentId, userId);
+          const newVote = await storage.createCommentVote({
+            commentId,
+            userId,
+            voteType,
+          });
+          res.json(newVote);
+        }
+      } else {
+        // No existing vote, create new
+        const newVote = await storage.createCommentVote({
+          commentId,
+          userId,
+          voteType,
+        });
+        res.json(newVote);
+      }
+    } catch (error) {
+      console.error("Error voting on comment:", error);
+      res.status(500).json({ message: "Failed to vote on comment" });
+    }
+  });
+
+  // Vote request routes (case dismissal)
+  app.post('/api/cases/:id/vote-request', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const caseId = req.params.id;
+
+      // Check if there's already an active vote request for this case
+      const activeVotes = await storage.getActiveVoteRequestsByCase(caseId);
+      if (activeVotes.length > 0) {
+        return res.status(400).json({ message: "A vote request is already active for this case" });
+      }
+
+      // Create vote request with 168-hour (7 days) expiry
+      const expiresAt = new Date();
+      expiresAt.setHours(expiresAt.getHours() + 168);
+
+      const voteRequestData = insertVoteRequestSchema.parse({
+        caseId,
+        requestedByUserId: userId,
+        description: req.body.description || "Request to dismiss this case due to insufficient evidence or validity concerns",
+        expiresAt,
+        minimumVotesRequired: req.body.minimumVotesRequired || 9,
+      });
+
+      const newVoteRequest = await storage.createVoteRequest(voteRequestData);
+      res.status(201).json(newVoteRequest);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error creating vote request:", error);
+      res.status(500).json({ message: "Failed to create vote request" });
+    }
+  });
+
+  app.get('/api/cases/:id/vote-requests', async (req, res) => {
+    try {
+      const voteRequests = await storage.getActiveVoteRequestsByCase(req.params.id);
+      res.json(voteRequests);
+    } catch (error) {
+      console.error("Error fetching vote requests:", error);
+      res.status(500).json({ message: "Failed to fetch vote requests" });
+    }
+  });
+
+  // Vote on vote request (NON-ANONYMOUS - public voting for accountability)
+  app.post('/api/vote-requests/:id/vote', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const voteRequestId = req.params.id;
+      const { voteType, reasoning } = req.body; // 'for' or 'against', optional reasoning
+
+      if (!['for', 'against'].includes(voteType)) {
+        return res.status(400).json({ message: "Invalid vote type" });
+      }
+
+      // Check if user already voted
+      const existingVote = await storage.getUserVoteOnRequest(voteRequestId, userId);
+      
+      if (existingVote) {
+        if (existingVote.voteType === voteType) {
+          // Same vote type, remove vote
+          await storage.deleteVote(voteRequestId, userId);
+          res.json({ message: "Vote removed" });
+        } else {
+          // Different vote type, delete old and create new
+          await storage.deleteVote(voteRequestId, userId);
+          const newVote = await storage.createVote({
+            voteRequestId,
+            userId,
+            voteType,
+            reasoning: reasoning || null,
+          });
+          res.json(newVote);
+        }
+      } else {
+        // No existing vote, create new
+        const newVote = await storage.createVote({
+          voteRequestId,
+          userId,
+          voteType,
+          reasoning: reasoning || null,
+        });
+        res.json(newVote);
+      }
+
+      // Check if vote request should be closed
+      const voteRequest = await storage.getVoteRequest(voteRequestId);
+      if (voteRequest) {
+        const totalVotes = voteRequest.votesFor + voteRequest.votesAgainst;
+        if (totalVotes >= voteRequest.minimumVotesRequired) {
+          const status = voteRequest.votesFor > voteRequest.votesAgainst ? 'passed' : 'failed';
+          await storage.closeVoteRequest(voteRequestId, status);
+          
+          // TODO: If passed, implement case dismissal logic
+          if (status === 'passed') {
+            console.log(`Vote request ${voteRequestId} passed - case should be dismissed`);
+          }
+        }
+      }
+
+    } catch (error) {
+      console.error("Error voting on request:", error);
+      res.status(500).json({ message: "Failed to vote on request" });
+    }
+  });
+
+  // Get public votes for a vote request (showing who voted and their reasoning)
+  app.get('/api/vote-requests/:id/votes', async (req, res) => {
+    try {
+      const voteRequestId = req.params.id;
+      const votes = await storage.getPublicVotesByRequest(voteRequestId);
+      res.json(votes);
+    } catch (error) {
+      console.error("Error fetching public votes:", error);
+      res.status(500).json({ message: "Failed to fetch votes" });
+    }
+  });
+
+  // Special endpoint for creating defendant responses (pinned)
+  app.post('/api/cases/:id/defendant-response', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const caseId = req.params.id;
+
+      // Verify this is actually the defendant responding
+      const caseData = await storage.getCase(caseId);
+      if (!caseData) {
+        return res.status(404).json({ message: "Case not found" });
+      }
+
+      // For now, we'll allow any authenticated user to respond as defendant
+      // In production, you'd want to verify the user is actually the defendant
+      
+      const commentData = insertCommentSchema.parse({
+        ...req.body,
+        caseId,
+        userId,
+        threadType: 'pinned_debate',
+        isDefendantResponse: true,
+        isPinned: true,
+      });
+
+      const newComment = await storage.createComment(commentData);
+      res.status(201).json(newComment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error creating defendant response:", error);
+      res.status(500).json({ message: "Failed to create defendant response" });
+    }
+  });
+
+  // Special endpoint for plaintiff replies in pinned thread
+  app.post('/api/cases/:id/plaintiff-reply', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const caseId = req.params.id;
+
+      // Verify this is the case submitter
+      const caseData = await storage.getCase(caseId);
+      if (!caseData) {
+        return res.status(404).json({ message: "Case not found" });
+      }
+
+      if (caseData.submitterId !== userId) {
+        return res.status(403).json({ message: "Only the case submitter can reply in the pinned thread" });
+      }
+      
+      const commentData = insertCommentSchema.parse({
+        ...req.body,
+        caseId,
+        userId,
+        threadType: 'pinned_debate',
+        isDefendantResponse: false,
+      });
+
+      const newComment = await storage.createComment(commentData);
+      res.status(201).json(newComment);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid input", errors: error.errors });
+      }
+      console.error("Error creating plaintiff reply:", error);
+      res.status(500).json({ message: "Failed to create plaintiff reply" });
     }
   });
 

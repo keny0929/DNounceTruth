@@ -47,6 +47,7 @@ Preferred communication style: Simple, everyday language.
 - **Case Submission**: Anonymous and authenticated case submission with defendant notification
 - **AI Verification**: Planned integration for document verification and deepfake detection
 - **Community Discussion**: Threaded discussions with voting, comments, and empathy reactions
+- **Public Voting System**: Non-anonymous community voting on case dismissal requests with public reasoning and accountability
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
 - **Notification System**: Automatic defendant notification via email/SMS
