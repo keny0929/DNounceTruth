@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { FileText, User, MessageSquare, Calendar, ShieldCheck, Search, Upload, Vote, Star, Award, AlertTriangle, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
+import type { User as UserType } from "@shared/schema";
 
 export default function Home() {
   const { user } = useAuth();
@@ -12,6 +13,10 @@ export default function Home() {
   const { data: userCases = [], isLoading } = useQuery({
     queryKey: ["/api/user/cases"],
   });
+
+  // Type guards and safe access
+  const safeUser = user as UserType | undefined;
+  const safeCases = Array.isArray(userCases) ? userCases : [];
 
   if (isLoading) {
     return (
@@ -51,9 +56,9 @@ export default function Home() {
 
             <div className="flex items-center space-x-3">
               <div className="flex items-center space-x-2">
-                {user?.profileImageUrl ? (
+                {safeUser?.profileImageUrl ? (
                   <img
-                    src={user.profileImageUrl}
+                    src={safeUser.profileImageUrl}
                     alt="Profile"
                     className="w-8 h-8 rounded-full object-cover"
                   />
@@ -63,7 +68,7 @@ export default function Home() {
                   </div>
                 )}
                 <span className="text-sm text-gray-700" data-testid="text-user-name">
-                  {user?.firstName || user?.email || 'User'}
+                  {safeUser?.firstName || safeUser?.email || 'User'}
                 </span>
               </div>
               <Button 
@@ -151,9 +156,9 @@ export default function Home() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-6">
                   <div className="flex items-center space-x-4">
-                    {user?.profileImageUrl ? (
+                    {safeUser?.profileImageUrl ? (
                       <img
-                        src={user.profileImageUrl}
+                        src={safeUser.profileImageUrl}
                         alt="Profile"
                         className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
                       />
@@ -164,7 +169,7 @@ export default function Home() {
                     )}
                     <div>
                       <h3 className="text-lg font-semibold text-gray-900">
-                        {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                        {safeUser?.firstName ? `${safeUser.firstName} ${safeUser.lastName || ''}`.trim() : safeUser?.email || 'User'}
                       </h3>
                       <div className="flex items-center space-x-3 text-sm text-gray-600">
                         <div className="flex items-center">
@@ -186,7 +191,7 @@ export default function Home() {
                 {/* Stats Grid */}
                 <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
                   <div className="text-center p-3 bg-primary/5 rounded-lg">
-                    <div className="text-xl font-bold text-primary">{userCases.length || 0}</div>
+                    <div className="text-xl font-bold text-primary">{safeCases.length || 0}</div>
                     <div className="text-xs text-gray-600">Cases Submitted</div>
                   </div>
                   <div className="text-center p-3 bg-accent/5 rounded-lg">
@@ -244,13 +249,13 @@ export default function Home() {
                     {/* Warnings & Issues */}
                     <div className="space-y-2">
                       {/* Show warning badges if user has any quality issues */}
-                      {(user?.lowQualityBadgeCount || 0) > 0 ? (
+                      {((safeUser as any)?.lowQualityBadgeCount || 0) > 0 ? (
                         <div className="flex items-center space-x-2 p-2 bg-yellow-50 rounded-lg border border-yellow-300">
                           <AlertTriangle className="h-4 w-4 text-yellow-600" />
                           <div className="flex-1">
                             <div className="text-sm font-medium text-yellow-900">Low-Quality Voter</div>
                             <div className="text-xs text-yellow-600">
-                              {user.lowQualityBadgeCount} badge(s) • Expires in 8 months
+                              {(safeUser as any)?.lowQualityBadgeCount} badge(s) • Expires in 8 months
                             </div>
                           </div>
                         </div>
@@ -265,9 +270,9 @@ export default function Home() {
                       )}
 
                       {/* Show permanent badges if any */}
-                      {(user?.permanentBadges?.length || 0) > 0 && (
+                      {((safeUser as any)?.permanentBadges?.length || 0) > 0 && (
                         <div className="space-y-1">
-                          {user?.permanentBadges?.slice(0, 1).map((badge: string, index: number) => (
+                          {(safeUser as any)?.permanentBadges?.slice(0, 1).map((badge: string, index: number) => (
                             <div key={index} className="flex items-center space-x-2 p-2 bg-red-50 rounded-lg border border-red-300">
                               <AlertTriangle className="h-4 w-4 text-red-600" />
                               <div className="flex-1">
@@ -276,9 +281,9 @@ export default function Home() {
                               </div>
                             </div>
                           ))}
-                          {(user?.permanentBadges?.length || 0) > 1 && (
+                          {((safeUser as any)?.permanentBadges?.length || 0) > 1 && (
                             <div className="text-xs text-gray-500 text-center">
-                              +{(user?.permanentBadges?.length || 0) - 1} more permanent badges
+                              +{((safeUser as any)?.permanentBadges?.length || 0) - 1} more permanent badges
                             </div>
                           )}
                         </div>
@@ -343,19 +348,19 @@ export default function Home() {
         </section>
 
         {/* Your Cases Section - Compact */}
-        {userCases && userCases.length > 0 && (
+        {safeCases && safeCases.length > 0 && (
           <Card className="bg-white shadow-lg">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center justify-between text-lg">
                 <span>Your Recent Cases</span>
                 <Badge variant="secondary" data-testid="badge-case-count" className="text-sm">
-                  {userCases.length} {userCases.length === 1 ? 'case' : 'cases'}
+                  {safeCases.length} {safeCases.length === 1 ? 'case' : 'cases'}
                 </Badge>
               </CardTitle>
             </CardHeader>
             <CardContent className="pt-0">
               <div className="space-y-3">
-                {userCases.slice(0, 3).map((caseItem: any, index: number) => (
+                {safeCases.slice(0, 3).map((caseItem: any, index: number) => (
                   <div 
                     key={caseItem.id || index} 
                     className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all bg-gray-50"
@@ -399,10 +404,10 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              {userCases.length > 3 && (
+              {safeCases.length > 3 && (
                 <div className="mt-4 text-center">
                   <Button variant="outline" size="sm">
-                    View All {userCases.length} Cases
+                    View All {safeCases.length} Cases
                   </Button>
                 </div>
               )}
