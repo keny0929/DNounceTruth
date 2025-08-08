@@ -132,15 +132,15 @@ export default function Home() {
                 Submit a Case
               </Button>
             </Link>
-            <Link href="/search">
+            <Link href="/activity">
               <Button 
                 variant="outline" 
                 size="lg" 
                 className="px-8 py-4 text-lg font-semibold border-2 hover:bg-gray-50 transition-all"
-                data-testid="button-browse-cases"
+                data-testid="button-activity"
               >
-                <Search className="mr-2 h-5 w-5" />
-                Browse All Cases
+                <MessageSquare className="mr-2 h-5 w-5" />
+                Activity
               </Button>
             </Link>
           </div>

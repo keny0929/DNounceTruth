@@ -1,0 +1,689 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useQuery } from "@tanstack/react-query";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FileText, User, MessageSquare, Calendar, ShieldCheck, ThumbsUp, Heart, Reply, Vote, ArrowLeft, Award, Star, TrendingUp, AlertTriangle } from "lucide-react";
+import { Link } from "wouter";
+
+export default function ActivityPage() {
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading, user } = useAuth();
+  const [activeTab, setActiveTab] = useState("my-cases");
+
+  // Redirect to home if not authenticated
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "You need to be logged in to view activity. Redirecting to login...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 2000);
+      return;
+    }
+  }, [isAuthenticated, isLoading, toast]);
+
+  // Fetch user's cases
+  const { data: userCases = [], isLoading: casesLoading } = useQuery({
+    queryKey: ["/api/user/cases"],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch user's votes
+  const { data: userVotes = [], isLoading: votesLoading } = useQuery({
+    queryKey: ["/api/user/votes"],
+    enabled: isAuthenticated,
+  });
+
+  // Fetch user's interactions (likes, replies, etc.)
+  const { data: userInteractions = [], isLoading: interactionsLoading } = useQuery({
+    queryKey: ["/api/user/interactions"],
+    enabled: isAuthenticated,
+  });
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading your activity...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardContent className="pt-6 text-center">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Authentication Required</h2>
+            <p className="text-gray-600 mb-4">You need to be logged in to view your activity.</p>
+            <Button onClick={() => window.location.href = '/api/login'}>
+              Login to Continue
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 to-accent/5">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/">
+              <div className="flex items-center space-x-3 cursor-pointer">
+                <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
+                  D
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
+                  <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
+                </div>
+              </div>
+            </Link>
+
+            <nav className="hidden md:flex items-center space-x-8">
+              <Link href="/">
+                <Button variant="ghost" data-testid="nav-home">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Home
+                </Button>
+              </Link>
+              <Link href="/search">
+                <Button variant="ghost" data-testid="nav-search">Search</Button>
+              </Link>
+              <Link href="/submit-case">
+                <Button variant="ghost" data-testid="nav-submit">Submit Case</Button>
+              </Link>
+            </nav>
+
+            <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-2">
+                {user?.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt="Profile"
+                    className="w-8 h-8 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                    <User className="h-4 w-4 text-gray-600" />
+                  </div>
+                )}
+                <span className="text-sm text-gray-700" data-testid="text-user-name">
+                  {user?.firstName || user?.email || 'User'}
+                </span>
+              </div>
+              <Button 
+                variant="outline" 
+                onClick={() => window.location.href = '/api/logout'}
+                data-testid="button-logout"
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Your Activity</h1>
+          <p className="text-xl text-gray-600">Track your cases, votes, and community interactions</p>
+        </div>
+
+        {/* User Profile & Ratings Section */}
+        <div className="grid md:grid-cols-3 gap-6 mb-8">
+          {/* Profile Card */}
+          <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
+            <CardContent className="p-6">
+              <div className="flex items-center space-x-4 mb-4">
+                {user?.profileImageUrl ? (
+                  <img
+                    src={user.profileImageUrl}
+                    alt="Profile"
+                    className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-lg"
+                  />
+                ) : (
+                  <div className="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center border-2 border-white shadow-lg">
+                    <User className="h-8 w-8 text-primary" />
+                  </div>
+                )}
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                  </h3>
+                  <p className="text-sm text-gray-600">Community Member</p>
+                  <div className="flex items-center mt-1">
+                    <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                    <span className="text-sm font-medium">4.2 Rating</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Quick Stats */}
+              <div className="grid grid-cols-2 gap-4 text-center">
+                <div>
+                  <div className="text-2xl font-bold text-primary">{userCases.length}</div>
+                  <div className="text-xs text-gray-600">Cases</div>
+                </div>
+                <div>
+                  <div className="text-2xl font-bold text-accent">{userVotes.length}</div>
+                  <div className="text-xs text-gray-600">Votes</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Reputation Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center">
+                <TrendingUp className="h-5 w-5 mr-2 text-primary" />
+                Reputation
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Community Standing</span>
+                  <Badge className="bg-green-100 text-green-800">Good</Badge>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Voter Quality</span>
+                  <div className="flex items-center">
+                    <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                    <span className="text-sm font-medium">4.2/5</span>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Case Quality</span>
+                  <div className="flex items-center">
+                    <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                    <span className="text-sm font-medium">4.5/5</span>
+                  </div>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Verification Rate</span>
+                  <span className="text-sm font-medium text-primary">85%</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Badges Card */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg flex items-center">
+                <Award className="h-5 w-5 mr-2 text-primary" />
+                Badges & Achievements
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {/* Achievement Badges */}
+                <div className="flex items-center space-x-2 p-2 bg-blue-50 rounded-lg">
+                  <ShieldCheck className="h-5 w-5 text-blue-600" />
+                  <div>
+                    <div className="text-sm font-medium text-blue-900">Verified Contributor</div>
+                    <div className="text-xs text-blue-600">First verified case</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2 p-2 bg-green-50 rounded-lg">
+                  <Vote className="h-5 w-5 text-green-600" />
+                  <div>
+                    <div className="text-sm font-medium text-green-900">Community Voter</div>
+                    <div className="text-xs text-green-600">Participated in voting</div>
+                  </div>
+                </div>
+
+                {/* Show warning badges if user has any quality issues */}
+                {(user?.lowQualityBadgeCount || 0) > 0 && (
+                  <div className="flex items-center space-x-2 p-2 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <AlertTriangle className="h-5 w-5 text-yellow-600" />
+                    <div>
+                      <div className="text-sm font-medium text-yellow-900">Low-Quality Voter</div>
+                      <div className="text-xs text-yellow-600">
+                        {user.lowQualityBadgeCount} badge(s) • Expires in 8 months
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Show permanent badges if any */}
+                {(user?.permanentBadges?.length || 0) > 0 && (
+                  <div className="space-y-2">
+                    {user?.permanentBadges?.map((badge: string, index: number) => (
+                      <div key={index} className="flex items-center space-x-2 p-2 bg-red-50 rounded-lg border border-red-200">
+                        <AlertTriangle className="h-5 w-5 text-red-600" />
+                        <div>
+                          <div className="text-sm font-medium text-red-900">{badge}</div>
+                          <div className="text-xs text-red-600">Permanent badge</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {/* Progress towards next achievement */}
+                <div className="mt-4 pt-3 border-t border-gray-200">
+                  <div className="text-xs text-gray-500 mb-1">Next Achievement</div>
+                  <div className="text-sm font-medium text-gray-700">Quality Analyst</div>
+                  <div className="w-full bg-gray-200 rounded-full h-2 mt-1">
+                    <div className="bg-primary h-2 rounded-full" style={{width: '60%'}}></div>
+                  </div>
+                  <div className="text-xs text-gray-500 mt-1">Submit 3 more verified cases</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-4 mb-8">
+            <TabsTrigger value="my-cases" data-testid="tab-my-cases" className="flex items-center space-x-2">
+              <FileText className="h-4 w-4" />
+              <span>My Cases ({userCases.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="my-votes" data-testid="tab-my-votes" className="flex items-center space-x-2">
+              <Vote className="h-4 w-4" />
+              <span>My Votes ({userVotes.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="interested" data-testid="tab-interested" className="flex items-center space-x-2">
+              <Heart className="h-4 w-4" />
+              <span>Interested ({userInteractions.length})</span>
+            </TabsTrigger>
+            <TabsTrigger value="ratings" data-testid="tab-ratings" className="flex items-center space-x-2">
+              <Star className="h-4 w-4" />
+              <span>Ratings & Reviews</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {/* My Cases Tab */}
+          <TabsContent value="my-cases">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Your Submitted Cases</span>
+                  <Badge variant="secondary">{userCases.length} cases</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {casesLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading your cases...</p>
+                  </div>
+                ) : userCases.length === 0 ? (
+                  <div className="text-center py-12">
+                    <FileText className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No cases submitted yet</h3>
+                    <p className="text-gray-600 mb-4">Start building accountability by submitting your first case</p>
+                    <Link href="/submit-case">
+                      <Button data-testid="button-submit-first-case">Submit Your First Case</Button>
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {userCases.map((caseItem: any, index: number) => (
+                      <div 
+                        key={caseItem.id || index} 
+                        className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+                        data-testid={`case-card-${index}`}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="text-lg font-semibold text-gray-900" data-testid={`text-case-title-${index}`}>
+                            {caseItem.title || 'Untitled Case'}
+                          </h4>
+                          <div className="flex items-center space-x-2">
+                            {caseItem.isEvidenceBased ? (
+                              <Badge className="bg-accent/10 text-accent font-medium">EVIDENCE-BASED</Badge>
+                            ) : (
+                              <Badge className="bg-warning/10 text-warning font-medium">OPINION-BASED</Badge>
+                            )}
+                            <Badge variant="outline" className="font-medium">
+                              {caseItem.verificationStatus || 'pending'}
+                            </Badge>
+                          </div>
+                        </div>
+                        
+                        <p className="text-gray-600 mb-4 line-clamp-2">
+                          {caseItem.summary || 'No summary provided'}
+                        </p>
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4 text-sm text-gray-500">
+                            <span className="flex items-center">
+                              <Calendar className="mr-1 h-4 w-4" />
+                              {caseItem.createdAt ? new Date(caseItem.createdAt).toLocaleDateString() : 'Unknown date'}
+                            </span>
+                            <span className="flex items-center">
+                              <MessageSquare className="mr-1 h-4 w-4" />
+                              {caseItem.commentCount || 0} comments
+                            </span>
+                            {caseItem.verificationStatus === 'verified' && (
+                              <span className="flex items-center">
+                                <ShieldCheck className="mr-1 h-4 w-4 text-accent" />
+                                Verified
+                              </span>
+                            )}
+                          </div>
+                          <Button variant="default" className="bg-primary text-white hover:bg-blue-700">
+                            View Details
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* My Votes Tab */}
+          <TabsContent value="my-votes">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Your Community Votes</span>
+                  <Badge variant="secondary">{userVotes.length} votes</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {votesLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading your votes...</p>
+                  </div>
+                ) : userVotes.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Vote className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No votes cast yet</h3>
+                    <p className="text-gray-600 mb-4">Participate in community voting when deletion requests are active</p>
+                    <p className="text-sm text-gray-500">
+                      Voting occurs only when defendants request deletion and participate in debate
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {userVotes.map((vote: any, index: number) => (
+                      <div 
+                        key={vote.id || index} 
+                        className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+                        data-testid={`vote-card-${index}`}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <h4 className="text-lg font-semibold text-gray-900">
+                            Vote on Case: {vote.caseTitle || 'Case'}
+                          </h4>
+                          <div className="flex items-center space-x-2">
+                            <Badge className={vote.voteType === 'for' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
+                              {vote.voteType === 'for' ? 'KEEP CASE' : 'DELETE CASE'}
+                            </Badge>
+                            {vote.isAnonymous && (
+                              <Badge variant="outline">ANONYMOUS</Badge>
+                            )}
+                          </div>
+                        </div>
+                        
+                        {vote.reasoning && (
+                          <p className="text-gray-600 mb-4">
+                            <strong>Your reasoning:</strong> {vote.reasoning}
+                          </p>
+                        )}
+                        
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-4 text-sm text-gray-500">
+                            <span className="flex items-center">
+                              <Calendar className="mr-1 h-4 w-4" />
+                              {vote.createdAt ? new Date(vote.createdAt).toLocaleDateString() : 'Unknown date'}
+                            </span>
+                          </div>
+                          <Button variant="link" className="text-primary">
+                            View Case
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Interested Tab */}
+          <TabsContent value="interested">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center justify-between">
+                  <span>Your Interactions</span>
+                  <Badge variant="secondary">{userInteractions.length} interactions</Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {interactionsLoading ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                    <p className="text-gray-600">Loading your interactions...</p>
+                  </div>
+                ) : userInteractions.length === 0 ? (
+                  <div className="text-center py-12">
+                    <Heart className="h-16 w-16 text-gray-300 mx-auto mb-4" />
+                    <h3 className="text-lg font-medium text-gray-900 mb-2">No interactions yet</h3>
+                    <p className="text-gray-600 mb-4">
+                      Start engaging with the community by liking comments, replying to discussions, and following interesting cases
+                    </p>
+                    <div className="space-y-2 text-sm text-gray-500">
+                      <p>• Like helpful comments and explanations</p>
+                      <p>• Reply to ongoing discussions</p>
+                      <p>• Follow cases you're interested in</p>
+                      <p>• Upvote quality voter reasoning</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {userInteractions.map((interaction: any, index: number) => (
+                      <div 
+                        key={interaction.id || index} 
+                        className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow"
+                        data-testid={`interaction-card-${index}`}
+                      >
+                        <div className="flex justify-between items-start mb-3">
+                          <div className="flex items-center space-x-3">
+                            {interaction.type === 'like' && <ThumbsUp className="h-5 w-5 text-blue-600" />}
+                            {interaction.type === 'reply' && <Reply className="h-5 w-5 text-green-600" />}
+                            {interaction.type === 'follow' && <Heart className="h-5 w-5 text-red-600" />}
+                            <div>
+                              <h4 className="font-semibold text-gray-900">
+                                {interaction.type === 'like' && 'Liked Comment'}
+                                {interaction.type === 'reply' && 'Replied to Comment'}
+                                {interaction.type === 'follow' && 'Following Case'}
+                              </h4>
+                              <p className="text-sm text-gray-600">
+                                on "{interaction.caseTitle || 'Case'}"
+                              </p>
+                            </div>
+                          </div>
+                          <Badge variant="outline" className="text-xs">
+                            {new Date(interaction.createdAt || Date.now()).toLocaleDateString()}
+                          </Badge>
+                        </div>
+                        
+                        {interaction.content && (
+                          <p className="text-gray-600 mb-4 text-sm">
+                            {interaction.content}
+                          </p>
+                        )}
+                        
+                        <Button variant="link" className="text-primary p-0">
+                          View Original
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Ratings & Reviews Tab */}
+          <TabsContent value="ratings">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Your Ratings Given */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Ratings You've Given</span>
+                    <Badge variant="secondary">12 ratings</Badge>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Sample rating entries */}
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-medium text-gray-900">Case: "Workplace Harassment Report"</h4>
+                        <div className="flex items-center">
+                          {[1,2,3,4,5].map((star) => (
+                            <Star key={star} className={`h-4 w-4 ${star <= 4 ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        "Well-documented evidence and clear presentation of facts. Professional handling of sensitive matter."
+                      </p>
+                      <div className="text-xs text-gray-500">
+                        Rated 2 days ago
+                      </div>
+                    </div>
+
+                    <div className="border border-gray-200 rounded-lg p-4">
+                      <div className="flex justify-between items-start mb-2">
+                        <h4 className="font-medium text-gray-900">Voter Reasoning by @community_member</h4>
+                        <div className="flex items-center">
+                          {[1,2,3,4,5].map((star) => (
+                            <Star key={star} className={`h-4 w-4 ${star <= 5 ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2">
+                        "Excellent analysis of the evidence. Thorough reasoning that helped me understand the case better."
+                      </p>
+                      <div className="text-xs text-gray-500">
+                        Rated 1 week ago
+                      </div>
+                    </div>
+
+                    <div className="text-center py-4">
+                      <Button variant="outline" size="sm">
+                        View All Ratings Given
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Ratings Received */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Ratings You've Received</span>
+                    <div className="flex items-center space-x-2">
+                      <Star className="h-4 w-4 text-yellow-500" />
+                      <span className="text-sm font-medium">4.3 avg</span>
+                    </div>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {/* Rating breakdown */}
+                    <div className="space-y-2">
+                      {[
+                        { stars: 5, count: 8, percentage: 67 },
+                        { stars: 4, count: 3, percentage: 25 },
+                        { stars: 3, count: 1, percentage: 8 },
+                        { stars: 2, count: 0, percentage: 0 },
+                        { stars: 1, count: 0, percentage: 0 }
+                      ].map((rating) => (
+                        <div key={rating.stars} className="flex items-center space-x-2">
+                          <span className="text-sm w-6">{rating.stars}</span>
+                          <Star className="h-3 w-3 text-yellow-500" />
+                          <div className="flex-1 bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-yellow-500 h-2 rounded-full" 
+                              style={{width: `${rating.percentage}%`}}
+                            ></div>
+                          </div>
+                          <span className="text-xs text-gray-500 w-8">{rating.count}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="border-t border-gray-200 pt-4">
+                      <h4 className="font-medium text-gray-900 mb-3">Recent Reviews</h4>
+                      <div className="space-y-3">
+                        <div className="bg-gray-50 rounded-lg p-3">
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center">
+                              {[1,2,3,4,5].map((star) => (
+                                <Star key={star} className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                              ))}
+                            </div>
+                            <span className="text-xs text-gray-500">3 days ago</span>
+                          </div>
+                          <p className="text-sm text-gray-600">
+                            "Great voter reasoning. Clear, logical, and well-supported arguments."
+                          </p>
+                          <div className="text-xs text-gray-500 mt-1">
+                            On your vote for Case #427
+                          </div>
+                        </div>
+
+                        <div className="bg-gray-50 rounded-lg p-3">
+                          <div className="flex items-center justify-between mb-1">
+                            <div className="flex items-center">
+                              {[1,2,3,4].map((star) => (
+                                <Star key={star} className="h-3 w-3 text-yellow-500 fill-yellow-500" />
+                              ))}
+                              <Star className="h-3 w-3 text-gray-300" />
+                            </div>
+                            <span className="text-xs text-gray-500">1 week ago</span>
+                          </div>
+                          <p className="text-sm text-gray-600">
+                            "Solid case submission with good evidence. Could have included more context."
+                          </p>
+                          <div className="text-xs text-gray-500 mt-1">
+                            On your case: "Academic Misconduct Report"
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="text-center pt-2">
+                      <Button variant="outline" size="sm">
+                        View All Reviews
+                      </Button>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}

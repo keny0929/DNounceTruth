@@ -8,6 +8,7 @@ import Landing from "@/pages/landing";
 import Home from "@/pages/home";
 import Search from "@/pages/search";
 import SubmitCase from "@/pages/submit-case";
+import Activity from "@/pages/activity";
 import DefendantProfile from "@/pages/defendant-profile";
 import CaseDetail from "@/pages/case-detail";
 import NotFound from "@/pages/not-found";
@@ -29,6 +30,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/search" component={Search} />
           <Route path="/submit-case" component={SubmitCase} />
+          <Route path="/activity" component={Activity} />
           <Route path="/defendant/:id" component={DefendantProfile} />
           <Route path="/case/:id" component={CaseDetail} />
         </>
