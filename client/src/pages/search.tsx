@@ -1,4 +1,5 @@
 import { useState } from "react";
+import * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,16 @@ export default function SearchPage() {
   const [searchLocation, setSearchLocation] = useState("");
   const [relationshipType, setRelationshipType] = useState("");
   const [hasSearched, setHasSearched] = useState(false);
+
+  // Check for URL parameters on component mount
+  React.useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const nameParam = urlParams.get('name');
+    if (nameParam) {
+      setSearchName(nameParam);
+      setHasSearched(true);
+    }
+  }, []);
 
   const { data: defendants = [], isLoading, refetch } = useQuery({
     queryKey: ["/api/defendants/search", {

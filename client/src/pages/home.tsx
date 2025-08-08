@@ -79,152 +79,186 @@ export default function Home() {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        {/* Hero Welcome Section */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        {/* Hero Search Section */}
         <div className="text-center mb-16">
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-            Welcome back, {user?.firstName || 'User'}
+          <h1 className="text-5xl md:text-6xl font-bold text-gray-900 mb-4">
+            DNounce
           </h1>
-          <p className="text-xl text-gray-600 mb-8">Your DNounce accountability dashboard</p>
+          <p className="text-xl text-gray-600 mb-12">Evidence-Based Accountability Platform</p>
           
-          {/* User Stats */}
-          <div className="flex justify-center space-x-8 mb-8">
+          {/* Search Bar */}
+          <div className="max-w-2xl mx-auto mb-8">
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Search for a person or organization..."
+                className="w-full px-6 py-4 text-lg border-2 border-gray-300 rounded-full focus:border-primary focus:outline-none shadow-lg"
+                data-testid="input-main-search"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    const searchTerm = (e.target as HTMLInputElement).value;
+                    if (searchTerm.trim()) {
+                      window.location.href = `/search?name=${encodeURIComponent(searchTerm.trim())}`;
+                    }
+                  }
+                }}
+              />
+              <button
+                className="absolute right-3 top-1/2 transform -translate-y-1/2 bg-primary text-white p-2 rounded-full hover:bg-blue-700 transition-colors"
+                data-testid="button-main-search"
+                onClick={() => {
+                  const searchInput = document.querySelector('[data-testid="input-main-search"]') as HTMLInputElement;
+                  const searchTerm = searchInput?.value?.trim();
+                  if (searchTerm) {
+                    window.location.href = `/search?name=${encodeURIComponent(searchTerm)}`;
+                  }
+                }}
+              >
+                <Search className="h-5 w-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
+            <Link href="/submit-case">
+              <Button 
+                size="lg" 
+                className="bg-primary text-white px-8 py-4 text-lg font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg"
+                data-testid="button-submit-case-main"
+              >
+                <FileText className="mr-2 h-5 w-5" />
+                Submit a Case
+              </Button>
+            </Link>
+            <Link href="/search">
+              <Button 
+                variant="outline" 
+                size="lg" 
+                className="px-8 py-4 text-lg font-semibold border-2 hover:bg-gray-50 transition-all"
+                data-testid="button-browse-cases"
+              >
+                <Search className="mr-2 h-5 w-5" />
+                Browse All Cases
+              </Button>
+            </Link>
+          </div>
+
+          {/* User Stats - Compact */}
+          <div className="flex justify-center space-x-8 mb-8 text-sm">
             <div className="text-center">
-              <div className="text-2xl font-bold text-primary">{userCases.length || 0}</div>
-              <div className="text-sm text-gray-600">Cases Submitted</div>
+              <div className="text-lg font-bold text-primary">{userCases.length || 0}</div>
+              <div className="text-xs text-gray-600">Your Cases</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-accent">0</div>
-              <div className="text-sm text-gray-600">Community Votes</div>
+              <div className="text-lg font-bold text-accent">0</div>
+              <div className="text-xs text-gray-600">Community Votes</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-secondary">Active</div>
-              <div className="text-sm text-gray-600">Account Status</div>
+              <div className="text-lg font-bold text-secondary">Active</div>
+              <div className="text-xs text-gray-600">Account Status</div>
             </div>
           </div>
         </div>
 
-        {/* How It Works - Matching Landing Page */}
-        <section className="mb-16">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">How DNounce Works</h2>
-            <p className="text-xl text-gray-600">Three simple steps to evidence-based accountability</p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8">
-            {/* Step 1 */}
-            <Link href="/submit-case">
-              <div className="text-center p-8 rounded-2xl border border-gray-200 hover:shadow-xl transition-all transform hover:scale-105 cursor-pointer bg-white">
-                <div className="bg-primary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Upload className="text-primary h-8 w-8" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">1. Submit Evidence</h3>
-                <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system analyzes evidence during a 72-hour verification period, then notifies you 24 hours before publication whether your case is Evidence-Based or Opinion-Based.</p>
-              </div>
-            </Link>
-
-            {/* Step 2 */}
+        {/* Quick Links */}
+        <section className="mb-12">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <Link href="/search">
-              <div className="text-center p-8 rounded-2xl border border-gray-200 hover:shadow-xl transition-all transform hover:scale-105 cursor-pointer bg-white">
-                <div className="bg-secondary/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <Search className="text-secondary h-8 w-8" />
-                </div>
-                <h3 className="text-xl font-semibold mb-4">2. AI Verification</h3>
-                <p className="text-gray-600">Advanced artificial intelligence verifies evidence authenticity, detects deepfakes, and analyzes document integrity. Cases are classified as Evidence-Based or Opinion-Based.</p>
+              <div className="p-4 rounded-xl border border-gray-200 hover:shadow-md transition-all cursor-pointer bg-white text-center">
+                <Search className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="font-medium text-gray-900">Advanced Search</div>
+                <div className="text-sm text-gray-600">Filter by location, type</div>
               </div>
             </Link>
-
-            {/* Step 3 */}
-            <div className="text-center p-8 rounded-2xl border border-gray-200 hover:shadow-xl transition-all transform hover:scale-105 cursor-pointer bg-white">
-              <div className="bg-accent/10 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                <Vote className="text-accent h-8 w-8" />
+            <Link href="/submit-case">
+              <div className="p-4 rounded-xl border border-gray-200 hover:shadow-md transition-all cursor-pointer bg-white text-center">
+                <FileText className="h-6 w-6 text-primary mx-auto mb-2" />
+                <div className="font-medium text-gray-900">Submit Case</div>
+                <div className="text-sm text-gray-600">Report misconduct</div>
               </div>
-              <h3 className="text-xl font-semibold mb-4">3. Community Voting</h3>
-              <p className="text-gray-600">Cases are published after verification and plaintiff notification. Community voting occurs only if a defendant requests deletion, participates in debate, and both parties submit evidence during a 48-hour window.</p>
+            </Link>
+            <div className="p-4 rounded-xl border border-gray-200 hover:shadow-md transition-all cursor-pointer bg-white text-center">
+              <MessageSquare className="h-6 w-6 text-primary mx-auto mb-2" />
+              <div className="font-medium text-gray-900">Recent Activity</div>
+              <div className="text-sm text-gray-600">Community updates</div>
+            </div>
+            <div className="p-4 rounded-xl border border-gray-200 hover:shadow-md transition-all cursor-pointer bg-white text-center">
+              <Vote className="h-6 w-6 text-primary mx-auto mb-2" />
+              <div className="font-medium text-gray-900">Voting</div>
+              <div className="text-sm text-gray-600">Active community votes</div>
             </div>
           </div>
         </section>
 
-        {/* Your Cases Section */}
-        <Card className="bg-white shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-2xl">
-              <span>Your Submitted Cases</span>
-              <Badge variant="secondary" data-testid="badge-case-count" className="text-base px-4 py-2">
-                {userCases.length || 0} cases
-              </Badge>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-8">
-            {!userCases || userCases.length === 0 ? (
-              <div className="text-center py-12">
-                <div className="bg-primary/10 w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <FileText className="h-12 w-12 text-primary" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-4">Ready to Create Change?</h3>
-                <p className="text-lg text-gray-600 mb-8 max-w-2xl mx-auto">Start building accountability by submitting your first evidence-based case. Every case contributes to a more transparent and accountable community.</p>
-                <Link href="/submit-case">
-                  <Button size="lg" data-testid="button-submit-first-case" className="bg-primary text-white px-8 py-4 text-lg font-semibold hover:bg-blue-700 transition-all transform hover:scale-105 shadow-lg">
-                    <FileText className="mr-2 h-5 w-5" />
-                    Submit Your First Case
-                  </Button>
-                </Link>
-              </div>
-            ) : (
-              <div className="space-y-6">
-                {userCases.map((caseItem: any, index: number) => (
+        {/* Your Cases Section - Compact */}
+        {userCases && userCases.length > 0 && (
+          <Card className="bg-white shadow-lg">
+            <CardHeader className="pb-4">
+              <CardTitle className="flex items-center justify-between text-lg">
+                <span>Your Recent Cases</span>
+                <Badge variant="secondary" data-testid="badge-case-count" className="text-sm">
+                  {userCases.length} {userCases.length === 1 ? 'case' : 'cases'}
+                </Badge>
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-0">
+              <div className="space-y-3">
+                {userCases.slice(0, 3).map((caseItem: any, index: number) => (
                   <div 
                     key={caseItem.id || index} 
-                    className="border border-gray-200 rounded-xl p-6 hover:shadow-lg transition-all bg-gray-50"
+                    className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-all bg-gray-50"
                     data-testid={`case-card-${index}`}
                   >
-                    <div className="flex justify-between items-start mb-3">
-                      <h4 className="text-lg font-semibold text-gray-900" data-testid={`text-case-title-${index}`}>
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-medium text-gray-900" data-testid={`text-case-title-${index}`}>
                         {caseItem.title || 'Untitled Case'}
                       </h4>
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-1">
                         {caseItem.isEvidenceBased ? (
-                          <Badge className="bg-accent/10 text-accent font-medium px-3 py-1">EVIDENCE-BASED</Badge>
+                          <Badge className="bg-accent/10 text-accent text-xs">EVIDENCE</Badge>
                         ) : (
-                          <Badge className="bg-warning/10 text-warning font-medium px-3 py-1">OPINION-BASED</Badge>
+                          <Badge className="bg-warning/10 text-warning text-xs">OPINION</Badge>
                         )}
-                        <Badge variant="outline" className="font-medium px-3 py-1">
+                        <Badge variant="outline" className="text-xs">
                           {caseItem.verificationStatus || 'pending'}
                         </Badge>
                       </div>
                     </div>
                     
-                    <p className="text-gray-600 mb-4 line-clamp-2 leading-relaxed">
+                    <p className="text-sm text-gray-600 mb-2 line-clamp-1">
                       {caseItem.summary || 'No summary provided'}
                     </p>
                     
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-6 text-sm text-gray-500">
+                      <div className="flex items-center space-x-4 text-xs text-gray-500">
                         <span className="flex items-center">
-                          <Calendar className="mr-2 h-4 w-4" />
+                          <Calendar className="mr-1 h-3 w-3" />
                           {caseItem.createdAt ? new Date(caseItem.createdAt).toLocaleDateString() : 'Unknown date'}
                         </span>
                         <span className="flex items-center">
-                          <MessageSquare className="mr-2 h-4 w-4" />
-                          {caseItem.commentCount || 0} comments
+                          <MessageSquare className="mr-1 h-3 w-3" />
+                          {caseItem.commentCount || 0}
                         </span>
-                        {caseItem.verificationStatus === 'verified' && (
-                          <span className="flex items-center">
-                            <ShieldCheck className="mr-2 h-4 w-4 text-accent" />
-                            Verified
-                          </span>
-                        )}
                       </div>
-                      <Button variant="default" className="bg-primary text-white hover:bg-blue-700 font-medium">
-                        View Details
+                      <Button variant="link" className="text-primary hover:text-blue-700 text-sm font-medium p-0">
+                        View
                       </Button>
                     </div>
                   </div>
                 ))}
               </div>
-            )}
-          </CardContent>
-        </Card>
+              {userCases.length > 3 && (
+                <div className="mt-4 text-center">
+                  <Button variant="outline" size="sm">
+                    View All {userCases.length} Cases
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
       </main>
     </div>
   );
