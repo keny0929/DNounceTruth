@@ -68,8 +68,11 @@ export interface IStorage {
   createComment(comment: InsertComment): Promise<Comment>;
   getCommentsByCase(caseId: string): Promise<Comment[]>;
   getPinnedDebateThread(caseId: string): Promise<Comment[]>;
+  getVoterReasoningComments(caseId: string): Promise<Comment[]>;
   getGeneralComments(caseId: string): Promise<Comment[]>;
   updateCommentVotes(commentId: string): Promise<Comment>;
+  lockPinnedDebate(caseId: string): Promise<void>;
+  unlockPinnedDebate(caseId: string): Promise<void>;
   
   // Comment voting operations
   createCommentVote(vote: InsertCommentVote): Promise<CommentVote>;
@@ -389,6 +392,37 @@ export class DatabaseStorage implements IStorage {
       .returning();
 
     return updatedComment;
+  }
+
+  async getVoterReasoningComments(caseId: string): Promise<Comment[]> {
+    return db
+      .select()
+      .from(comments)
+      .where(and(
+        eq(comments.caseId, caseId),
+        eq(comments.threadType, 'voter_reasoning')
+      ))
+      .orderBy(asc(comments.createdAt));
+  }
+
+  async lockPinnedDebate(caseId: string): Promise<void> {
+    await db
+      .update(comments)
+      .set({ isLocked: true })
+      .where(and(
+        eq(comments.caseId, caseId),
+        eq(comments.threadType, 'pinned_debate')
+      ));
+  }
+
+  async unlockPinnedDebate(caseId: string): Promise<void> {
+    await db
+      .update(comments)
+      .set({ isLocked: false })
+      .where(and(
+        eq(comments.caseId, caseId),
+        eq(comments.threadType, 'pinned_debate')
+      ));
   }
 
   // Comment voting operations

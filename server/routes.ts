@@ -202,6 +202,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get('/api/cases/:id/comments/voter-reasoning', async (req, res) => {
+    try {
+      const comments = await storage.getVoterReasoningComments(req.params.id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching voter reasoning comments:", error);
+      res.status(500).json({ message: "Failed to fetch voter reasoning comments" });
+    }
+  });
+
   app.get('/api/cases/:id/comments/general', async (req, res) => {
     try {
       const comments = await storage.getGeneralComments(req.params.id);

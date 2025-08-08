@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { CaseDiscussion } from "@/components/ui/case-discussion";
+import { VotingFlowDiscussion } from "@/components/ui/voting-flow-discussion";
 import { useAuth } from "@/hooks/useAuth";
 import { 
   Calendar, 
@@ -303,7 +303,7 @@ export default function CaseDetail() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <CaseDiscussion 
+            <VotingFlowDiscussion 
               caseId={caseId} 
               isSubmitter={isSubmitter}
             />

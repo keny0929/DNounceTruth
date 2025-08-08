@@ -92,10 +92,13 @@ export const comments = pgTable("comments", {
   caseId: varchar("case_id").notNull().references(() => cases.id),
   userId: varchar("user_id").references(() => users.id),
   content: text("content").notNull(),
-  threadType: varchar("thread_type").notNull().default('general'), // 'pinned_debate', 'general'
+  threadType: varchar("thread_type").notNull().default('general'), // 'pinned_debate', 'voter_reasoning', 'general'
+  authorType: varchar("author_type").notNull().default('community'), // 'plaintiff', 'defendant', 'community', 'voter'
+  voterDecision: varchar("voter_decision"), // 'keep', 'drop' - only for voter comments
   isDefendantResponse: boolean("is_defendant_response").default(false),
   isPinned: boolean("is_pinned").default(false),
-  parentCommentId: varchar("parent_comment_id").references(() => comments.id),
+  isLocked: boolean("is_locked").default(false), // Lock pinned debate during voting
+  parentCommentId: varchar("parent_comment_id"),
   upvotes: integer("upvotes").default(0),
   downvotes: integer("downvotes").default(0),
   createdAt: timestamp("created_at").defaultNow(),
