@@ -401,24 +401,6 @@ export default function Landing() {
           </div>
 
           <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8">
-            {/* Legal Warning */}
-            <Alert className="bg-red-50 border border-red-200 mb-6">
-              <AlertDescription>
-                <h3 className="font-semibold text-red-900 mb-2">⚠️ Legal Warning - False Accusations Have Serious Consequences</h3>
-                <div className="text-sm text-red-800 space-y-2">
-                  <p><strong>You may face legal action for:</strong></p>
-                  <ul className="list-disc ml-4 space-y-1">
-                    <li><strong>Defamation/Libel:</strong> Publishing false statements that damage someone's reputation</li>
-                    <li><strong>Intentional Infliction of Emotional Distress:</strong> Causing severe emotional harm through false accusations</li>
-                    <li><strong>Tortious Interference:</strong> Damaging someone's business relationships or employment</li>
-                    <li><strong>Filing False Reports:</strong> Submitting knowingly false information (where applicable)</li>
-                    <li><strong>Harassment:</strong> Persistent false accusations can constitute harassment</li>
-                  </ul>
-                  <p className="font-semibold">By submitting a case, you certify under penalty of perjury that all information is true and accurate to the best of your knowledge. Exaggerations, omissions of key facts, or deliberate misrepresentations can result in legal liability.</p>
-                </div>
-              </AlertDescription>
-            </Alert>
-
             {/* Verification Process Notice */}
             <Alert className="bg-blue-50 border border-blue-200 mb-8">
               <AlertDescription>
