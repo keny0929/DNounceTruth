@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { FileText, User, MessageSquare, Calendar, ShieldCheck, Search, Upload, Vote } from "lucide-react";
+import { FileText, User, MessageSquare, Calendar, ShieldCheck, Search, Upload, Vote, Star, Award, AlertTriangle, TrendingUp } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Home() {
@@ -145,20 +145,168 @@ export default function Home() {
             </Link>
           </div>
 
-          {/* User Stats - Compact */}
-          <div className="flex justify-center space-x-8 mb-8 text-sm">
-            <div className="text-center">
-              <div className="text-lg font-bold text-primary">{userCases.length || 0}</div>
-              <div className="text-xs text-gray-600">Your Cases</div>
-            </div>
-            <div className="text-center">
-              <div className="text-lg font-bold text-accent">0</div>
-              <div className="text-xs text-gray-600">Community Votes</div>
-            </div>
-            <div className="text-center">
-              <div className="text-lg font-bold text-secondary">Active</div>
-              <div className="text-xs text-gray-600">Account Status</div>
-            </div>
+          {/* User Profile & Stats */}
+          <div className="max-w-4xl mx-auto mb-8">
+            <Card className="bg-white shadow-lg border-2 border-gray-100">
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center space-x-4">
+                    {user?.profileImageUrl ? (
+                      <img
+                        src={user.profileImageUrl}
+                        alt="Profile"
+                        className="w-12 h-12 rounded-full object-cover border-2 border-primary/20"
+                      />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <User className="h-6 w-6 text-primary" />
+                      </div>
+                    )}
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900">
+                        {user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : user?.email || 'User'}
+                      </h3>
+                      <div className="flex items-center space-x-3 text-sm text-gray-600">
+                        <div className="flex items-center">
+                          <Star className="h-4 w-4 text-yellow-500 mr-1" />
+                          <span className="font-medium">4.2 Rating</span>
+                        </div>
+                        <span>•</span>
+                        <span>Community Member</span>
+                      </div>
+                    </div>
+                  </div>
+                  <Link href="/activity">
+                    <Button variant="outline" className="border-primary text-primary hover:bg-primary hover:text-white">
+                      View Full Profile
+                    </Button>
+                  </Link>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                  <div className="text-center p-3 bg-primary/5 rounded-lg">
+                    <div className="text-xl font-bold text-primary">{userCases.length || 0}</div>
+                    <div className="text-xs text-gray-600">Cases Submitted</div>
+                  </div>
+                  <div className="text-center p-3 bg-accent/5 rounded-lg">
+                    <div className="text-xl font-bold text-accent">0</div>
+                    <div className="text-xs text-gray-600">Community Votes</div>
+                  </div>
+                  <div className="text-center p-3 bg-green-50 rounded-lg">
+                    <div className="text-xl font-bold text-green-600">12</div>
+                    <div className="text-xs text-gray-600">Upvotes Received</div>
+                  </div>
+                  <div className="text-center p-3 bg-red-50 rounded-lg">
+                    <div className="text-xl font-bold text-red-600">2</div>
+                    <div className="text-xs text-gray-600">Downvotes Received</div>
+                  </div>
+                  <div className="text-center p-3 bg-secondary/5 rounded-lg">
+                    <div className="text-xl font-bold text-secondary">85%</div>
+                    <div className="text-xs text-gray-600">Verification Rate</div>
+                  </div>
+                </div>
+
+                {/* Badges & Warnings Section */}
+                <div className="border-t border-gray-200 pt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h4 className="font-medium text-gray-900 flex items-center">
+                      <Award className="h-4 w-4 mr-2 text-primary" />
+                      Recent Badges & Status
+                    </h4>
+                    <Link href="/activity?tab=ratings">
+                      <Button variant="link" className="text-primary p-0 text-sm">
+                        View All
+                      </Button>
+                    </Link>
+                  </div>
+
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {/* Achievement Badges */}
+                    <div className="space-y-2">
+                      <div className="flex items-center space-x-2 p-2 bg-blue-50 rounded-lg border border-blue-200">
+                        <ShieldCheck className="h-4 w-4 text-blue-600" />
+                        <div className="flex-1">
+                          <div className="text-sm font-medium text-blue-900">Verified Contributor</div>
+                          <div className="text-xs text-blue-600">Earned 2 days ago</div>
+                        </div>
+                      </div>
+                      
+                      <div className="flex items-center space-x-2 p-2 bg-green-50 rounded-lg border border-green-200">
+                        <Vote className="h-4 w-4 text-green-600" />
+                        <div className="flex-1">
+                          <div className="text-sm font-medium text-green-900">Community Voter</div>
+                          <div className="text-xs text-green-600">Active participant</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Warnings & Issues */}
+                    <div className="space-y-2">
+                      {/* Show warning badges if user has any quality issues */}
+                      {(user?.lowQualityBadgeCount || 0) > 0 ? (
+                        <div className="flex items-center space-x-2 p-2 bg-yellow-50 rounded-lg border border-yellow-300">
+                          <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                          <div className="flex-1">
+                            <div className="text-sm font-medium text-yellow-900">Low-Quality Voter</div>
+                            <div className="text-xs text-yellow-600">
+                              {user.lowQualityBadgeCount} badge(s) • Expires in 8 months
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center space-x-2 p-2 bg-gray-50 rounded-lg border border-gray-200">
+                          <ShieldCheck className="h-4 w-4 text-gray-500" />
+                          <div className="flex-1">
+                            <div className="text-sm font-medium text-gray-700">Good Standing</div>
+                            <div className="text-xs text-gray-500">No warnings or issues</div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Show permanent badges if any */}
+                      {(user?.permanentBadges?.length || 0) > 0 && (
+                        <div className="space-y-1">
+                          {user?.permanentBadges?.slice(0, 1).map((badge: string, index: number) => (
+                            <div key={index} className="flex items-center space-x-2 p-2 bg-red-50 rounded-lg border border-red-300">
+                              <AlertTriangle className="h-4 w-4 text-red-600" />
+                              <div className="flex-1">
+                                <div className="text-sm font-medium text-red-900">{badge}</div>
+                                <div className="text-xs text-red-600">Permanent badge</div>
+                              </div>
+                            </div>
+                          ))}
+                          {(user?.permanentBadges?.length || 0) > 1 && (
+                            <div className="text-xs text-gray-500 text-center">
+                              +{(user?.permanentBadges?.length || 0) - 1} more permanent badges
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Quality Score Alert */}
+                  <div className="mt-4 p-3 bg-gradient-to-r from-blue-50 to-primary/5 rounded-lg border border-blue-200">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <TrendingUp className="h-4 w-4 text-blue-600" />
+                        <div>
+                          <div className="text-sm font-medium text-blue-900">Quality Score: 4.2/5</div>
+                          <div className="text-xs text-blue-600">
+                            Based on voter reasoning quality and case verification rates
+                          </div>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="text-xs text-blue-600">Next goal:</div>
+                        <div className="text-sm font-medium text-blue-900">Quality Analyst (4.5)</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </div>
         </div>
 
