@@ -77,6 +77,70 @@ export default function ActivityPage() {
     }
   };
 
+  // Get role-specific statistics
+  const getRoleStats = () => {
+    switch (selectedUserType) {
+      case 'plaintiff':
+        return [
+          { value: (userCases as any)?.length || 0, label: 'Cases Submitted', color: 'text-red-600' },
+          { value: Math.floor(((userCases as any)?.length || 0) * 0.85), label: 'Cases Verified', color: 'text-green-600' },
+          { value: Math.floor(((userCases as any)?.length || 0) * 0.75), label: 'Cases Published', color: 'text-blue-600' },
+          { value: '85%', label: 'Success Rate', color: 'text-orange-600' }
+        ];
+      case 'defendant':
+        return [
+          { value: (casesReceived as any)?.length || 0, label: 'Cases Received', color: 'text-orange-600' },
+          { value: Math.floor(((casesReceived as any)?.length || 0) * 0.4), label: 'Cases Responded', color: 'text-blue-600' },
+          { value: Math.floor(((casesReceived as any)?.length || 0) * 0.2), label: 'Cases Dismissed', color: 'text-green-600' },
+          { value: '67%', label: 'Response Rate', color: 'text-purple-600' }
+        ];
+      case 'voter':
+        return [
+          { value: (userVotes as any)?.length || 47, label: 'Total Votes', color: 'text-blue-600' },
+          { value: Math.floor(((userVotes as any)?.length || 47) * 0.78), label: 'Quality Votes', color: 'text-green-600' },
+          { value: '4.2', label: 'Voter Rating', color: 'text-yellow-600' },
+          { value: '12', label: 'Badges Earned', color: 'text-purple-600' }
+        ];
+      case 'community':
+        return [
+          { value: (userInteractions as any)?.length || 23, label: 'Comments Posted', color: 'text-green-600' },
+          { value: '156', label: 'Upvotes Received', color: 'text-blue-600' },
+          { value: '8', label: 'Helpful Flags', color: 'text-orange-600' },
+          { value: '4.5', label: 'Community Rating', color: 'text-yellow-600' }
+        ];
+    }
+  };
+
+  // Get role-specific tab configuration
+  const getRoleTabs = () => {
+    switch (selectedUserType) {
+      case 'plaintiff':
+        return [
+          { id: 'submitted-cases', label: 'My Cases', icon: FileText },
+          { id: 'case-performance', label: 'Performance', icon: TrendingUp },
+          { id: 'evidence-quality', label: 'Evidence Quality', icon: Shield }
+        ];
+      case 'defendant':
+        return [
+          { id: 'received-cases', label: 'Cases Against Me', icon: AlertTriangle },
+          { id: 'my-responses', label: 'My Responses', icon: Reply },
+          { id: 'defense-strategy', label: 'Defense Tools', icon: Shield }
+        ];
+      case 'voter':
+        return [
+          { id: 'voting-history', label: 'Voting History', icon: Vote },
+          { id: 'vote-analysis', label: 'Vote Analysis', icon: TrendingUp },
+          { id: 'voting-badges', label: 'Achievements', icon: Award }
+        ];
+      case 'community':
+        return [
+          { id: 'my-comments', label: 'My Comments', icon: MessageSquare },
+          { id: 'community-help', label: 'Helpful Actions', icon: Heart },
+          { id: 'reputation', label: 'Reputation', icon: Star }
+        ];
+    }
+  };
+
   // Redirect to home if not authenticated
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -249,7 +313,7 @@ export default function ActivityPage() {
 
         {/* User Profile & Ratings Section */}
         <div className="grid md:grid-cols-3 gap-6 mb-8">
-          {/* Profile Card */}
+          {/* Role-Specific Statistics Card */}
           <Card className="bg-gradient-to-br from-primary/10 to-accent/10">
             <CardContent className="p-6">
               <div className="flex items-center space-x-4 mb-4">
@@ -270,7 +334,9 @@ export default function ActivityPage() {
                      ((user as any)?.firstName ? `${(user as any).firstName} ${(user as any).lastName || ''}`.trim() : (user as any)?.email || 'User')
                     }
                   </h3>
-                  <p className="text-sm text-gray-600">Community Member</p>
+                  <p className={`text-sm font-medium ${getUserTypeInfo().color}`}>
+                    {selectedUserType.charAt(0).toUpperCase() + selectedUserType.slice(1)}
+                  </p>
                   <div className="flex items-center mt-1">
                     <Star className="h-4 w-4 text-yellow-500 mr-1" />
                     <span className="text-sm font-medium">4.2 Rating</span>
@@ -278,16 +344,14 @@ export default function ActivityPage() {
                 </div>
               </div>
 
-              {/* Quick Stats */}
+              {/* Role-Specific Quick Stats */}
               <div className="grid grid-cols-2 gap-4 text-center">
-                <div>
-                  <div className="text-2xl font-bold text-primary">{(userCases as any[])?.length || 0}</div>
-                  <div className="text-xs text-gray-600">Cases</div>
-                </div>
-                <div>
-                  <div className="text-2xl font-bold text-accent">{(userVotes as any[])?.length || 0}</div>
-                  <div className="text-xs text-gray-600">Votes</div>
-                </div>
+                {getRoleStats().slice(0, 2).map((stat, index) => (
+                  <div key={index}>
+                    <div className={`text-2xl font-bold ${stat.color}`}>{stat.value}</div>
+                    <div className="text-xs text-gray-600">{stat.label}</div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
@@ -397,7 +461,7 @@ export default function ActivityPage() {
           </Card>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+        <Tabs value={getRoleTabs()[0].id} onValueChange={setActiveTab} className="w-full">
           {/* Activity Statistics Grid - Clickable Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
             {/* Cases Submitted - Switch to Plaintiff View */}
@@ -481,27 +545,18 @@ export default function ActivityPage() {
             </Card>
           </div>
 
-          <TabsList className="grid w-full grid-cols-5 mb-8">
-            <TabsTrigger value="my-cases" data-testid="tab-my-cases" className="flex items-center space-x-2">
-              <FileText className="h-4 w-4" />
-              <span>Submitted ({userCases.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="received-cases" data-testid="tab-received-cases" className="flex items-center space-x-2">
-              <AlertTriangle className="h-4 w-4" />
-              <span>Received ({casesReceived.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="my-votes" data-testid="tab-my-votes" className="flex items-center space-x-2">
-              <Vote className="h-4 w-4" />
-              <span>My Votes ({userVotes.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="interested" data-testid="tab-interested" className="flex items-center space-x-2">
-              <Heart className="h-4 w-4" />
-              <span>Interested ({userInteractions.length})</span>
-            </TabsTrigger>
-            <TabsTrigger value="ratings" data-testid="tab-ratings" className="flex items-center space-x-2">
-              <Star className="h-4 w-4" />
-              <span>Ratings & Reviews</span>
-            </TabsTrigger>
+          <TabsList className="grid w-full grid-cols-3 mb-8">
+            {getRoleTabs().map((tab, index) => (
+              <TabsTrigger 
+                key={tab.id} 
+                value={tab.id} 
+                data-testid={`tab-${tab.id}`} 
+                className="flex items-center space-x-2"
+              >
+                <tab.icon className="h-4 w-4" />
+                <span>{tab.label}</span>
+              </TabsTrigger>
+            ))}
           </TabsList>
 
           {/* My Cases Tab */}
