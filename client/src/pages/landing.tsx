@@ -165,7 +165,7 @@ export default function Landing() {
                 <Upload className="text-primary h-8 w-8" />
               </div>
               <h3 className="text-xl font-semibold mb-4">1. Submit Evidence</h3>
-              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system immediately begins authentication and metadata analysis during the 72-hour verification period before community voting begins.</p>
+              <p className="text-gray-600">Upload verified evidence of misconduct. Our AI system analyzes evidence during a 72-hour verification period, followed by a 24-hour cooling period before eligible cases enter community voting.</p>
             </div>
 
             {/* Step 2 */}
@@ -183,7 +183,7 @@ export default function Landing() {
                 <Vote className="text-accent h-8 w-8" />
               </div>
               <h3 className="text-xl font-semibold mb-4">3. Community Voting</h3>
-              <p className="text-gray-600">Published cases enter community voting where members decide "Should this case remain public?" through transparent, accountable voting with defendant protections and response opportunities.</p>
+              <p className="text-gray-600">After verification and a 24-hour cooling period, cases enter community voting where members decide "Should this case remain public?" Cases are escalated to voting only if they meet evidence standards or receive sufficient community interest.</p>
             </div>
           </div>
         </div>
@@ -406,10 +406,11 @@ export default function Landing() {
               <AlertDescription>
                 <h3 className="font-semibold text-blue-900 mb-2">Verification Process</h3>
                 <div className="text-sm text-blue-800 space-y-1">
-                  <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity before community voting</p>
-                  <p>• <strong>24-hour pre-notification:</strong> You'll be notified if case is "Evidence-Based" or "Opinion-Based"</p>
+                  <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity and classification</p>
+                  <p>• <strong>24-hour cooling period:</strong> Time for defendant response and community assessment</p>
+                  <p>• <strong>Voting escalation:</strong> Cases enter community voting if they meet evidence standards or community interest thresholds</p>
                   <p>• <strong>Anonymity options:</strong> Available for evidence-based cases only</p>
-                  <p>• <strong>Defendant notification:</strong> Occurs when case is published</p>
+                  <p>• <strong>Defendant notification:</strong> Occurs immediately after verification period ends</p>
                 </div>
               </AlertDescription>
             </Alert>
@@ -536,7 +537,7 @@ export default function Landing() {
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-600 flex items-center">
                     <Clock className="mr-2 h-4 w-4" />
-                    Case will undergo 72-hour verification before community voting
+                    Case will undergo 72-hour verification + 24-hour cooling period before potential voting escalation
                   </div>
                   <Button 
                     type="submit" 

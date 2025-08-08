@@ -46,16 +46,21 @@ Preferred communication style: Simple, everyday language.
 ### Core Features
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
-- **AI Verification**: Planned integration for document verification and deepfake detection
+- **AI Verification**: 72-hour verification period for document authenticity and deepfake detection
+- **24-Hour Cooling Period**: Mandatory waiting period between verification completion and voting escalation, allowing defendant response and community assessment
+- **Voting Escalation System**: Cases enter community voting only if they are Evidence-Based OR receive significant community interest
 - **Three-Thread Voting System**: 
   - Pinned plaintiff/defendant debate (locked during voting)
   - Voter reasoning thread (only voters create top-level posts sorted by popularity, anyone can reply)
   - General public discussion (pure popularity sorting by upvotes + replies)
-- **Community Voting**: Non-anonymous community voting on "Should this case remain public?" with public reasoning and accountability, designed to protect both accusers and defendants through transparent community moderation
-- **Voting Explanation**: Comprehensive explanation of voting decisions, voter responsibilities, and defendant protections prominently displayed on landing page and case pages
+- **Community Voting**: Transparent voting on "Should this case remain public?" with voter anonymity options but visible vote decisions
+- **Badge Moderation System**: 
+  - 5-Downvote Badge of Shame: Automatic 1-year "Low-Quality Voter" badge for poor explanations
+  - 33% Voter Trigger + Public Execution: Permanent badge system requiring community consensus
+- **Voting Explanations**: Effectively required due to badge system consequences - poor explanations lead to permanent reputation damage
 - **Search Functionality**: Advanced search by defendant name, location, and relationship type
 - **File Upload**: Support for multiple evidence file types with validation
-- **Notification System**: Automatic defendant notification via email/SMS
+- **Notification System**: Automatic defendant notification via email/SMS after verification period
 
 ## External Dependencies
 

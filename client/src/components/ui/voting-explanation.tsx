@@ -8,7 +8,8 @@ import {
   Scale,
   Eye,
   Shield,
-  AlertTriangle
+  AlertTriangle,
+  Clock
 } from "lucide-react";
 
 export function VotingExplanation() {
@@ -28,7 +29,7 @@ export function VotingExplanation() {
             Should this case remain public?
           </h3>
           <p className="text-gray-600 dark:text-gray-400">
-            You're deciding whether the evidence and accusations deserve to stay visible to the community
+            This case was escalated to community voting after passing verification and cooling period. You're deciding whether it deserves to stay visible.
           </p>
         </div>
 
@@ -111,6 +112,22 @@ export function VotingExplanation() {
             <p><strong>5-Downvote Badge of Shame:</strong> Get 5+ downvotes on your explanation → automatic 1-year "⚠️ Low-Quality Voter" badge</p>
             <p><strong>33% Voter Trigger + Public Execution:</strong> If 33% of voters flag you + 50% public approval → permanent "CONVICTED Low-Quality Voter" badge</p>
             <p className="font-medium">Poor explanations damage your reputation permanently. Write thoughtful, detailed reasoning.</p>
+          </div>
+        </div>
+
+        <Separator />
+
+        {/* Escalation Process */}
+        <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
+          <h3 className="font-semibold text-lg flex items-center space-x-2 text-blue-700 dark:text-blue-300 mb-3">
+            <Clock className="h-5 w-5" />
+            <span>How Cases Enter Voting</span>
+          </h3>
+          <div className="space-y-2 text-sm text-blue-600 dark:text-blue-400">
+            <p><strong>1. Verification (72 hours):</strong> AI analyzes evidence authenticity and classifies as Evidence-Based or Opinion-Based</p>
+            <p><strong>2. Cooling Period (24 hours):</strong> Defendant receives notification and can submit initial response</p>
+            <p><strong>3. Escalation Criteria:</strong> Cases enter voting if they are Evidence-Based OR receive significant community interest</p>
+            <p><strong>4. Community Voting:</strong> You're now deciding if this escalated case should remain public</p>
           </div>
         </div>
 
