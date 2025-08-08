@@ -504,8 +504,9 @@ export default function Landing() {
               </div>
 
               {/* Legal Certification */}
-              <div className="border-t border-gray-200 pt-6">
-                <div className="bg-gray-50 p-4 rounded-lg mb-6">
+              <div className="border-t border-gray-200 pt-6 space-y-6">
+                {/* Truth Certification */}
+                <div className="bg-gray-50 p-4 rounded-lg">
                   <div className="flex items-start space-x-3">
                     <input 
                       type="checkbox" 
@@ -522,6 +523,30 @@ export default function Landing() {
                         <li>I understand that false accusations may result in legal action against me</li>
                         <li>I have reviewed and agree to DNounce's Terms of Service and Content Policy</li>
                       </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Legal Consequences Warning */}
+                <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+                  <div className="flex items-start space-x-3">
+                    <input 
+                      type="checkbox" 
+                      required 
+                      className="mt-1"
+                      data-testid="checkbox-legal-warning"
+                    />
+                    <div className="text-sm text-gray-700">
+                      <p className="font-medium mb-2">Legal Consequences Warning (Required)</p>
+                      <p className="mb-2">I understand that false accusations may result in legal action for:</p>
+                      <ul className="list-disc ml-4 space-y-1 text-xs">
+                        <li><strong>Defamation/Libel:</strong> Publishing false statements that damage reputation</li>
+                        <li><strong>Intentional Infliction of Emotional Distress:</strong> Causing severe emotional harm</li>
+                        <li><strong>Tortious Interference:</strong> Damaging business relationships or employment</li>
+                        <li><strong>Filing False Reports:</strong> Submitting knowingly false information</li>
+                        <li><strong>Harassment:</strong> Persistent false accusations</li>
+                      </ul>
+                      <p className="mt-2 font-medium">I acknowledge these potential legal consequences and certify my submission is truthful.</p>
                     </div>
                   </div>
                 </div>
