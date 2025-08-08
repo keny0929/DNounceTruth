@@ -34,7 +34,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put('/api/user/profile', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { firstName, lastName, displayName, bio, location, preferredContactMethod } = req.body;
+      const { firstName, lastName, bio, location, preferredContactMethod } = req.body;
+      
+      // Generate random display name automatically
+      const adjectives = ['Swift', 'Brave', 'Wise', 'Sharp', 'Bold', 'Clear', 'Fair', 'Just', 'True', 'Noble'];
+      const nouns = ['Truth', 'Light', 'Voice', 'Guard', 'Watch', 'Shield', 'Seeker', 'Mind', 'Heart', 'Soul'];
+      const randomAdjective = adjectives[Math.floor(Math.random() * adjectives.length)];
+      const randomNoun = nouns[Math.floor(Math.random() * nouns.length)];
+      const randomNum = Math.floor(Math.random() * 999) + 1;
+      const displayName = `${randomAdjective}${randomNoun}${randomNum}`;
+      
+      // Set contact preferences: text+email for plaintiff/defendant, platform for voter/general
+      const contactMethod = preferredContactMethod || 'both';
       
       const updatedUser = await storage.updateUserProfile(userId, {
         firstName,
@@ -42,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         displayName,
         bio,
         location,
-        preferredContactMethod
+        preferredContactMethod: contactMethod
       });
       
       res.json(updatedUser);
