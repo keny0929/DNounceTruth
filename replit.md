@@ -47,9 +47,10 @@ Preferred communication style: Simple, everyday language.
 - **Case Submission**: Evidence-based case submission with comprehensive legal warnings and defendant notification
 - **Legal Protection**: Mandatory legal certification requiring users to certify accuracy under penalty of perjury, with warnings about defamation, harassment, and other legal consequences
 - **AI Verification**: 72-hour verification period for document authenticity and deepfake detection
-- **24-Hour Cooling Period**: Mandatory waiting period between verification completion and publication, allowing defendant response and community assessment
-- **Default Publication**: Cases are published and remain public by default after verification and cooling periods
-- **Deletion Voting System**: Community voting only occurs when defendants request deletion AND participate in debate with plaintiffs
+- **24-Hour Plaintiff Notification**: Mandatory notification period before publication where plaintiff learns case classification
+- **Default Publication**: Cases are published and remain public by default after verification and notification
+- **Deletion Voting System**: 7-step process triggered when defendants request deletion AND participate in debate:
+  1. Verification (72h) → 2. Plaintiff notification (24h) → 3. Publication + defendant notification → 4. Deletion request + debate → 5. Evidence submission (48h) → 6. Cooling period (24h) → 7. Community voting (72h)
 - **Three-Thread Voting System**: 
   - Pinned plaintiff/defendant debate (locked during voting)
   - Voter reasoning thread (only voters create top-level posts sorted by popularity, anyone can reply)

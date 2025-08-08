@@ -124,11 +124,13 @@ export function VotingExplanation() {
             <span>How Cases Enter Voting</span>
           </h3>
           <div className="space-y-2 text-sm text-blue-600 dark:text-blue-400">
-            <p><strong>1. Verification (72 hours):</strong> AI analyzes evidence authenticity and classifies as Evidence-Based or Opinion-Based</p>
-            <p><strong>2. Cooling Period (24 hours):</strong> Defendant receives notification and can submit initial response</p>
-            <p><strong>3. Publication:</strong> Cases are published and remain public by default</p>
-            <p><strong>4. Deletion Request:</strong> Defendant must request deletion AND participate in debate with plaintiff</p>
-            <p><strong>5. Community Voting:</strong> You're deciding whether to grant the defendant's deletion request</p>
+            <p><strong>1. Verification (72 hours):</strong> AI analyzes evidence authenticity and classifies case</p>
+            <p><strong>2. Plaintiff Notification (24 hours before publication):</strong> Plaintiff learns if case is Evidence-Based or Opinion-Based</p>
+            <p><strong>3. Publication:</strong> Case is published and defendant receives notification</p>
+            <p><strong>4. Deletion Request + Debate:</strong> Defendant must request deletion AND participate in debate with plaintiff</p>
+            <p><strong>5. Evidence Submission (48 hours):</strong> Both parties submit all final evidence</p>
+            <p><strong>6. Cooling Period (24 hours):</strong> Final preparation before voting begins</p>
+            <p><strong>7. Community Voting (72 hours):</strong> You're deciding whether to grant the defendant's deletion request</p>
           </div>
         </div>
 
