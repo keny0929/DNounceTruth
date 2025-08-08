@@ -1,0 +1,49 @@
+import { Switch, Route } from "wouter";
+import { queryClient } from "./lib/queryClient";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/useAuth";
+import Landing from "@/pages/landing";
+import Home from "@/pages/home";
+import Search from "@/pages/search";
+import SubmitCase from "@/pages/submit-case";
+import DefendantProfile from "@/pages/defendant-profile";
+import NotFound from "@/pages/not-found";
+
+function Router() {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  return (
+    <Switch>
+      {isLoading || !isAuthenticated ? (
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/search" component={Search} />
+          <Route path="/defendant/:id" component={DefendantProfile} />
+        </>
+      ) : (
+        <>
+          <Route path="/" component={Home} />
+          <Route path="/search" component={Search} />
+          <Route path="/submit-case" component={SubmitCase} />
+          <Route path="/defendant/:id" component={DefendantProfile} />
+        </>
+      )}
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Router />
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

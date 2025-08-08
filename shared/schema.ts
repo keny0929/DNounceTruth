@@ -1,0 +1,211 @@
+import { sql } from 'drizzle-orm';
+import {
+  index,
+  jsonb,
+  pgTable,
+  timestamp,
+  varchar,
+  text,
+  decimal,
+  boolean,
+  integer,
+} from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod";
+
+// Session storage table.
+// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+export const sessions = pgTable(
+  "sessions",
+  {
+    sid: varchar("sid").primaryKey(),
+    sess: jsonb("sess").notNull(),
+    expire: timestamp("expire").notNull(),
+  },
+  (table) => [index("IDX_session_expire").on(table.expire)],
+);
+
+// User storage table.
+// (IMPORTANT) This table is mandatory for Replit Auth, don't drop it.
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  email: varchar("email").unique(),
+  firstName: varchar("first_name"),
+  lastName: varchar("last_name"),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const defendants = pgTable("defendants", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").notNull(),
+  organization: varchar("organization"),
+  location: varchar("location"),
+  dnounceScore: decimal("dnounce_score", { precision: 3, scale: 1 }).default('0.0'),
+  totalCases: integer("total_cases").default(0),
+  evidenceBasedCases: integer("evidence_based_cases").default(0),
+  opinionBasedCases: integer("opinion_based_cases").default(0),
+  profileImageUrl: varchar("profile_image_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const cases = pgTable("cases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  defendantId: varchar("defendant_id").notNull().references(() => defendants.id),
+  submitterId: varchar("submitter_id").references(() => users.id),
+  title: varchar("title").notNull(),
+  summary: text("summary").notNull(),
+  relationshipType: varchar("relationship_type").notNull(),
+  isEvidenceBased: boolean("is_evidence_based").default(false),
+  isAnonymous: boolean("is_anonymous").default(false),
+  verificationStatus: varchar("verification_status").default('pending'), // pending, verified, rejected
+  publishedAt: timestamp("published_at"),
+  verificationDeadline: timestamp("verification_deadline"),
+  preNotificationSent: boolean("pre_notification_sent").default(false),
+  defendantNotified: boolean("defendant_notified").default(false),
+  aiVerificationScore: decimal("ai_verification_score", { precision: 5, scale: 2 }),
+  commentCount: integer("comment_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const evidence = pgTable("evidence", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull().references(() => cases.id),
+  fileName: varchar("file_name").notNull(),
+  fileType: varchar("file_type").notNull(),
+  fileSize: integer("file_size").notNull(),
+  fileUrl: varchar("file_url").notNull(),
+  aiVerificationStatus: varchar("ai_verification_status").default('pending'), // pending, verified, failed
+  aiConfidenceScore: decimal("ai_confidence_score", { precision: 5, scale: 2 }),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const comments = pgTable("comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  caseId: varchar("case_id").notNull().references(() => cases.id),
+  userId: varchar("user_id").references(() => users.id),
+  content: text("content").notNull(),
+  isDefendantResponse: boolean("is_defendant_response").default(false),
+  parentCommentId: varchar("parent_comment_id").references(() => comments.id),
+  upvotes: integer("upvotes").default(0),
+  downvotes: integer("downvotes").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const locations = pgTable("locations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  city: varchar("city").notNull(),
+  state: varchar("state").notNull(),
+  neighborhood: varchar("neighborhood"),
+  fullLocation: varchar("full_location").notNull(),
+});
+
+// Relations
+export const defendantsRelations = relations(defendants, ({ many }) => ({
+  cases: many(cases),
+}));
+
+export const casesRelations = relations(cases, ({ one, many }) => ({
+  defendant: one(defendants, {
+    fields: [cases.defendantId],
+    references: [defendants.id],
+  }),
+  submitter: one(users, {
+    fields: [cases.submitterId],
+    references: [users.id],
+  }),
+  evidence: many(evidence),
+  comments: many(comments),
+}));
+
+export const evidenceRelations = relations(evidence, ({ one }) => ({
+  case: one(cases, {
+    fields: [evidence.caseId],
+    references: [cases.id],
+  }),
+}));
+
+export const commentsRelations = relations(comments, ({ one, many }) => ({
+  case: one(cases, {
+    fields: [comments.caseId],
+    references: [cases.id],
+  }),
+  user: one(users, {
+    fields: [comments.userId],
+    references: [users.id],
+  }),
+  parent: one(comments, {
+    fields: [comments.parentCommentId],
+    references: [comments.id],
+  }),
+  replies: many(comments),
+}));
+
+export const usersRelations = relations(users, ({ many }) => ({
+  submittedCases: many(cases),
+  comments: many(comments),
+}));
+
+// Zod schemas
+export const insertDefendantSchema = createInsertSchema(defendants).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  dnounceScore: true,
+  totalCases: true,
+  evidenceBasedCases: true,
+  opinionBasedCases: true,
+});
+
+export const insertCaseSchema = createInsertSchema(cases).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  verificationStatus: true,
+  publishedAt: true,
+  verificationDeadline: true,
+  preNotificationSent: true,
+  defendantNotified: true,
+  aiVerificationScore: true,
+  commentCount: true,
+});
+
+export const insertEvidenceSchema = createInsertSchema(evidence).omit({
+  id: true,
+  createdAt: true,
+  aiVerificationStatus: true,
+  aiConfidenceScore: true,
+});
+
+export const insertCommentSchema = createInsertSchema(comments).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+  upvotes: true,
+  downvotes: true,
+});
+
+export const insertLocationSchema = createInsertSchema(locations).omit({
+  id: true,
+});
+
+// Types
+export type UpsertUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type Defendant = typeof defendants.$inferSelect;
+export type InsertDefendant = z.infer<typeof insertDefendantSchema>;
+export type Case = typeof cases.$inferSelect;
+export type InsertCase = z.infer<typeof insertCaseSchema>;
+export type Evidence = typeof evidence.$inferSelect;
+export type InsertEvidence = z.infer<typeof insertEvidenceSchema>;
+export type Comment = typeof comments.$inferSelect;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
+export type Location = typeof locations.$inferSelect;
+export type InsertLocation = z.infer<typeof insertLocationSchema>;

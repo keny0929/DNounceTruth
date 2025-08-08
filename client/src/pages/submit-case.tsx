@@ -1,0 +1,331 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { useMutation } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import { isUnauthorizedError } from "@/lib/authUtils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { FileUpload } from "@/components/ui/file-upload";
+import { Clock, Upload, ArrowLeft } from "lucide-react";
+import { Link } from "wouter";
+
+export default function SubmitCase() {
+  const { toast } = useToast();
+  const { isAuthenticated, isLoading } = useAuth();
+  const [formData, setFormData] = useState({
+    defendantName: "",
+    defendantEmail: "",
+    organization: "",
+    relationshipType: "",
+    title: "",
+    summary: "",
+    location: "",
+  });
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+
+  // Redirect to home if not authenticated
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      toast({
+        title: "Authentication Required",
+        description: "You need to be logged in to submit a case. Redirecting to login...",
+        variant: "destructive",
+      });
+      setTimeout(() => {
+        window.location.href = "/api/login";
+      }, 2000);
+      return;
+    }
+  }, [isAuthenticated, isLoading, toast]);
+
+  const submitCaseMutation = useMutation({
+    mutationFn: async (caseData: any) => {
+      const response = await apiRequest("POST", "/api/cases", caseData);
+      return response.json();
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Case Submitted Successfully",
+        description: "Your case has been submitted for AI verification. You'll be notified within 72 hours.",
+      });
+      // Reset form
+      setFormData({
+        defendantName: "",
+        defendantEmail: "",
+        organization: "",
+        relationshipType: "",
+        title: "",
+        summary: "",
+        location: "",
+      });
+      setUploadedFiles([]);
+    },
+    onError: (error) => {
+      if (isUnauthorizedError(error)) {
+        toast({
+          title: "Unauthorized",
+          description: "You are logged out. Logging in again...",
+          variant: "destructive",
+        });
+        setTimeout(() => {
+          window.location.href = "/api/login";
+        }, 500);
+        return;
+      }
+      toast({
+        title: "Submission Failed",
+        description: "There was an error submitting your case. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.defendantName || !formData.defendantEmail || !formData.relationshipType || !formData.summary) {
+      toast({
+        title: "Missing Required Fields",
+        description: "Please fill in all required fields before submitting.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    submitCaseMutation.mutate({
+      ...formData,
+      title: formData.title || `Case against ${formData.defendantName}`,
+    });
+  };
+
+  const handleInputChange = (field: string, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+  };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <Card className="w-full max-w-md mx-4">
+          <CardContent className="pt-6 text-center">
+            <h2 className="text-xl font-bold text-gray-900 mb-4">Authentication Required</h2>
+            <p className="text-gray-600 mb-4">You need to be logged in to submit a case.</p>
+            <Button onClick={() => window.location.href = '/api/login'}>
+              Login to Continue
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header className="bg-white shadow-sm border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <Link href="/">
+              <div className="flex items-center space-x-3 cursor-pointer">
+                <div className="bg-primary text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold text-xl">
+                  D
+                </div>
+                <div>
+                  <h1 className="text-2xl font-bold text-gray-900">DNounce</h1>
+                  <p className="text-xs text-gray-500 -mt-1">Evidence-Based Accountability</p>
+                </div>
+              </div>
+            </Link>
+
+            <nav className="hidden md:flex items-center space-x-8">
+              <Link href="/">
+                <Button variant="ghost" data-testid="nav-home">
+                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  Back to Home
+                </Button>
+              </Link>
+              <Link href="/search">
+                <Button variant="ghost" data-testid="nav-search">Search</Button>
+              </Link>
+            </nav>
+
+            <div className="flex items-center space-x-3">
+              <Button 
+                variant="outline" 
+                onClick={() => window.location.href = '/api/logout'}
+                data-testid="button-logout"
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">Submit a Case</h1>
+          <p className="text-xl text-gray-600">Report misconduct with evidence-based accountability</p>
+        </div>
+
+        <Card>
+          <CardContent className="p-8">
+            {/* Verification Process Notice */}
+            <Alert className="bg-blue-50 border border-blue-200 mb-8">
+              <AlertDescription>
+                <h3 className="font-semibold text-blue-900 mb-2">Verification Process</h3>
+                <div className="text-sm text-blue-800 space-y-1">
+                  <p>• <strong>72-hour verification period:</strong> AI analyzes evidence for authenticity</p>
+                  <p>• <strong>24-hour pre-notification:</strong> You'll be notified if case is "Evidence-Based" or "Opinion-Based"</p>
+                  <p>• <strong>Anonymity options:</strong> Available for evidence-based cases only</p>
+                  <p>• <strong>Defendant notification:</strong> Occurs when case is published</p>
+                </div>
+              </AlertDescription>
+            </Alert>
+
+            <form onSubmit={handleSubmit}>
+              {/* Defendant Information */}
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Defendant Information</h3>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Full Name *</label>
+                    <Input
+                      required
+                      value={formData.defendantName}
+                      onChange={(e) => handleInputChange('defendantName', e.target.value)}
+                      data-testid="input-defendant-name"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Contact Email *</label>
+                    <Input
+                      type="email"
+                      required
+                      value={formData.defendantEmail}
+                      onChange={(e) => handleInputChange('defendantEmail', e.target.value)}
+                      data-testid="input-defendant-email"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Required for defendant notification</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Organization/Company</label>
+                    <Input
+                      value={formData.organization}
+                      onChange={(e) => handleInputChange('organization', e.target.value)}
+                      data-testid="input-defendant-organization"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Relationship Type *</label>
+                    <Select 
+                      required 
+                      value={formData.relationshipType} 
+                      onValueChange={(value) => handleInputChange('relationshipType', value)}
+                    >
+                      <SelectTrigger data-testid="select-case-relationship-type">
+                        <SelectValue placeholder="Select relationship type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="employer-employee">Employer/Employee</SelectItem>
+                        <SelectItem value="teacher-student">Teacher/Student</SelectItem>
+                        <SelectItem value="professional-services">Professional Services</SelectItem>
+                        <SelectItem value="personal-relationship">Personal Relationship</SelectItem>
+                        <SelectItem value="public-figure">Public Figure</SelectItem>
+                        <SelectItem value="other">Other</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Case Details */}
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Case Details</h3>
+                <div className="space-y-6">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Case Title</label>
+                    <Input
+                      value={formData.title}
+                      onChange={(e) => handleInputChange('title', e.target.value)}
+                      placeholder="Brief description of the case..."
+                      data-testid="input-case-title"
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Optional - will auto-generate if left blank</p>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">Case Summary *</label>
+                    <Textarea
+                      required
+                      rows={4}
+                      value={formData.summary}
+                      onChange={(e) => handleInputChange('summary', e.target.value)}
+                      placeholder="Provide a clear summary of the misconduct..."
+                      data-testid="textarea-case-summary"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Evidence Upload */}
+              <div className="mb-8">
+                <h3 className="text-lg font-semibold text-gray-900 mb-4">Evidence Upload</h3>
+                <FileUpload
+                  files={uploadedFiles}
+                  onFilesChange={setUploadedFiles}
+                />
+                <Alert className="mt-4 bg-gray-50">
+                  <AlertDescription>
+                    <p className="text-sm text-gray-700 font-medium mb-2">Evidence Quality Notice:</p>
+                    <p className="text-sm text-gray-600">High-quality evidence (verified documents, recordings, communications) will be classified as "Evidence-Based" and may qualify for anonymous submission. Personal accounts without supporting documentation will be classified as "Opinion-Based" and require identification.</p>
+                  </AlertDescription>
+                </Alert>
+              </div>
+
+              {/* Submission */}
+              <div className="border-t border-gray-200 pt-6">
+                <div className="flex items-center justify-between">
+                  <div className="text-sm text-gray-600 flex items-center">
+                    <Clock className="mr-2 h-4 w-4" />
+                    Case will undergo 72-hour verification before publication
+                  </div>
+                  <Button
+                    type="submit"
+                    disabled={submitCaseMutation.isPending}
+                    className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
+                    data-testid="button-submit-case-form"
+                  >
+                    {submitCaseMutation.isPending ? (
+                      <>
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        Submitting...
+                      </>
+                    ) : (
+                      'Submit Case'
+                    )}
+                  </Button>
+                </div>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
