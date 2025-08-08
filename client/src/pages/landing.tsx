@@ -571,7 +571,7 @@ export default function Landing() {
             <div>
               <h4 className="font-semibold mb-4">Platform</h4>
               <ul className="space-y-2 text-sm text-gray-300">
-                <li><button onClick={() => scrollToSection('search')} className="hover:text-white transition-colors">Search Cases</button></li>
+                <li><button onClick={() => scrollToSection('search')} className="hover:text-white transition-colors">Search Defendants</button></li>
                 <li><button onClick={() => scrollToSection('submit')} className="hover:text-white transition-colors">Submit Evidence</button></li>
                 <li><button onClick={() => scrollToSection('how-it-works')} className="hover:text-white transition-colors">How It Works</button></li>
                 <li><button onClick={() => scrollToSection('guidelines')} className="hover:text-white transition-colors">Guidelines</button></li>
