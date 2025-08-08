@@ -11,12 +11,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { FileUpload } from "@/components/ui/file-upload";
-import { Clock, Upload, ArrowLeft, ChevronDown } from "lucide-react";
-import { Link } from "wouter";
+import { Clock, Upload, ArrowLeft, ChevronDown, X } from "lucide-react";
+import { Link, useLocation } from "wouter";
 
 export default function SubmitCase() {
   const { toast } = useToast();
   const { isAuthenticated, isLoading } = useAuth();
+  const [location, setLocation] = useLocation();
   const [formData, setFormData] = useState({
     defendantName: "",
     defendantEmail: "",
@@ -387,21 +388,34 @@ export default function SubmitCase() {
                     <Clock className="mr-2 h-4 w-4" />
                     Case will undergo 72-hour verification before publication
                   </div>
-                  <Button
-                    type="submit"
-                    disabled={submitCaseMutation.isPending}
-                    className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
-                    data-testid="button-submit-case-form"
-                  >
-                    {submitCaseMutation.isPending ? (
-                      <>
-                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                        Submitting...
-                      </>
-                    ) : (
-                      'Submit Case'
-                    )}
-                  </Button>
+                  <div className="flex space-x-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setLocation('/')}
+                      disabled={submitCaseMutation.isPending}
+                      className="px-6 py-3"
+                      data-testid="button-cancel-submit-case"
+                    >
+                      <X className="mr-2 h-4 w-4" />
+                      Cancel
+                    </Button>
+                    <Button
+                      type="submit"
+                      disabled={submitCaseMutation.isPending}
+                      className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
+                      data-testid="button-submit-case-form"
+                    >
+                      {submitCaseMutation.isPending ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          Submitting...
+                        </>
+                      ) : (
+                        'Submit Case'
+                      )}
+                    </Button>
+                  </div>
                 </div>
               </div>
             </form>

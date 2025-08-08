@@ -616,13 +616,27 @@ export default function Landing() {
                     <Clock className="mr-2 h-4 w-4" />
                     Case will undergo 72-hour verification + 24-hour plaintiff notification before publication
                   </div>
-                  <Button 
-                    type="submit" 
-                    className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
-                    data-testid="button-submit-case-form"
-                  >
-                    Submit Case
-                  </Button>
+                  <div className="flex space-x-3">
+                    <Button 
+                      type="button"
+                      variant="outline" 
+                      className="px-6 py-3"
+                      onClick={() => {
+                        // Reset form or scroll to top
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      data-testid="button-cancel-case-form"
+                    >
+                      Cancel
+                    </Button>
+                    <Button 
+                      type="submit" 
+                      className="bg-secondary text-white px-8 py-3 hover:bg-red-700 font-semibold"
+                      data-testid="button-submit-case-form"
+                    >
+                      Submit Case
+                    </Button>
+                  </div>
                 </div>
               </div>
             </form>
