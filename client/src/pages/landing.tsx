@@ -543,6 +543,52 @@ export default function Landing() {
                   </div>
                 </div>
 
+                {/* Platform Disclaimers Checkbox */}
+                <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
+                  <div className="flex items-start space-x-3">
+                    <input 
+                      type="checkbox" 
+                      required 
+                      className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                      data-testid="checkbox-platform-disclaimers"
+                    />
+                    <div className="text-sm text-red-800">
+                      <p className="font-medium mb-2">Platform Disclaimers (Required)</p>
+                      <p className="mb-2">I understand and acknowledge that:</p>
+                      <ul className="list-disc ml-4 space-y-1">
+                        <li><strong>DNounce is not responsible for any legal action taken against me</strong> by defendants or third parties as a result of my submissions</li>
+                        <li><strong>Defendants may pursue legal action directly against me</strong> for defamation, harassment, or other claims - DNounce cannot protect me from such actions</li>
+                        <li><strong>DNounce serves only as moderators and intermediaries</strong> - they do not endorse content or guarantee accuracy</li>
+                        <li>DNounce only verifies technical authenticity, not the truthfulness of claims</li>
+                        <li>I am solely responsible for compliance with all applicable laws</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Defendant Legal Action Checkbox */}
+                <div className="bg-red-50 border border-red-300 p-4 rounded-lg">
+                  <div className="flex items-start space-x-3">
+                    <input 
+                      type="checkbox" 
+                      required 
+                      className="mt-1 h-4 w-4 text-red-600 focus:ring-red-500 border-gray-300 rounded"
+                      data-testid="checkbox-defendant-action"
+                    />
+                    <div className="text-sm text-red-800">
+                      <p className="font-medium mb-2">Defendant Legal Action Acknowledgment (Required)</p>
+                      <p className="mb-2">I specifically acknowledge that:</p>
+                      <ul className="list-disc ml-4 space-y-1">
+                        <li>Defendants may hire lawyers and sue me personally for my submissions</li>
+                        <li>DNounce cannot defend me or protect me from such legal action</li>
+                        <li>DNounce's role is limited to being moderators and technical intermediaries</li>
+                        <li>I will be personally responsible for defending any legal challenges to my submissions</li>
+                        <li>I understand the risks of potential litigation and accept full responsibility</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
                 <div className="flex items-center justify-between">
                   <div className="text-sm text-gray-600 flex items-center">
                     <Clock className="mr-2 h-4 w-4" />
